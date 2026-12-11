@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bölüm 2: İlk Mum Değer (First Candle Value) Stratejisi | Volume Profile Kursu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfbf2, #0d1c24);
+    --text: light-dark(#13242e, #e4eef0);
+    --muted: light-dark(#4b5c64, #9db2b9);
+    --band: light-dark(#bfe3ee, #174152);
+    --band-light: light-dark(#e6f3f6, #12303c);
+    --warm: light-dark(#a8551b, #e0925a);
+    --accent: light-dark(#d6127e, #ff5aab);
+    --blue: light-dark(#1c6d88, #62c3de);
+    --panel: light-dark(#ffffff, #112a35);
+    --line: light-dark(#dcd8c4, #27495a);
+    --btn-active-bg: light-dark(#13242e, #62c3de);
+    --btn-active-text: light-dark(#fbfbf2, #0d1c24);
+    --footer-bg: light-dark(#13242e, #081217);
+    --footer-text: light-dark(#e4eef0, #e4eef0);
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Overpass', sans-serif;
+    font-size: 16px; line-height: 1.55; overflow-x: hidden;
+  }
+  h1, h2, h3 { font-weight: 800; line-height: 1.08; margin: 0 0 14px 0; color: var(--text); }
+  h1 { font-size: clamp(30px, 4.5vw, 48px); }
+  h2 { font-size: clamp(26px, 3.2vw, 34px); }
+  h3 { font-size: 20px; }
+  p { margin: 0 0 14px 0; max-width: 70ch; font-size: 16.5px; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+
+  button {
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    min-height: 44px; padding: 8px 16px; border-radius: 8px;
+    border: 1.5px solid var(--text); background: var(--panel); color: var(--text);
+    cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  button:hover { background: var(--band-light); }
+  button[aria-pressed="true"], button.active {
+    background: var(--btn-active-bg); color: var(--btn-active-text); border-color: var(--btn-active-bg);
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  .hero-band { background: var(--band); padding: 28px 0 36px 0; border-bottom: 1.5px solid var(--line); }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .meta-line { font-size: 15px; font-weight: 700; }
+  .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .stat-pill { background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
+  .legend-card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 18px; }
+  .legend-card h3 { margin-bottom: 10px; font-size: 17px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px; }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; border: 1px solid var(--line); }
+  .hero-interactive { margin-top: 26px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 20px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .svg-wrap { width: 100%; position: relative; }
+  .svg-wrap svg { display: block; width: 100%; height: auto; }
+  .note-rep { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .main-layout {
+    display: grid; grid-template-columns: 270px 1fr; gap: 32px;
+    padding: 36px 20px; max-width: 1200px; margin: 0 auto; align-items: start;
+  }
+  .sidebar { position: sticky; top: 20px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 18px; }
+  .progress-text { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .progress-track { width: 100%; height: 10px; background: var(--band-light); border-radius: 6px; overflow: hidden; margin-bottom: 16px; border: 1px solid var(--line); }
+  .progress-fill { height: 100%; width: 0%; background: var(--blue); transition: width 0.25s; }
+  .mod-nav { display: flex; flex-direction: column; gap: 8px; }
+  .mod-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 14.5px; }
+  .mod-nav a:hover { background: var(--band-light); }
+  .mod-nav a.done .dot { background: var(--blue); border-color: var(--blue); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; }
+
+  .module-card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 28px; margin-bottom: 32px; }
+  .module-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1.5px solid var(--line); }
+  .mod-tag { display: inline-block; background: var(--band-light); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px; }
+  .done-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--text); border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; background: var(--bg); user-select: none; }
+  .done-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1.05fr; gap: 24px; align-items: start; margin-bottom: 20px; }
+  .tool-box { background: var(--band-light); border: 1.5px solid var(--line); border-radius: 10px; padding: 16px; }
+  .step-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .step-counter { font-weight: 800; font-size: 14px; color: var(--muted); }
+  .step-caption { margin-top: 10px; font-size: 15px; font-weight: 600; }
+
+  .slider-row { margin: 12px 0; }
+  .slider-row label { display: flex; justify-content: space-between; font-weight: 700; font-size: 14.5px; margin-bottom: 4px; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--blue); min-height: 32px; }
+  .calc-big { font-size: 28px; font-weight: 800; color: var(--blue); margin: 10px 0 4px 0; }
+  .calc-formula { font-size: 13.5px; color: var(--muted); }
+
+  .concepts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+  .concept-item { background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 14px; }
+  .concept-item strong { display: block; margin-bottom: 6px; color: var(--blue); }
+  .example-box { background: var(--band-light); border-left: 5px solid var(--blue); border-radius: 8px; padding: 16px; margin: 18px 0; }
+  .important-box { background: var(--bg); border: 1.5px solid var(--accent); border-left: 6px solid var(--accent); border-radius: 8px; padding: 16px; margin: 18px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1.5px solid var(--line); }
+  th { background: var(--band-light); font-weight: 800; }
+
+  .quiz-box { margin-top: 22px; padding-top: 18px; border-top: 1.5px solid var(--line); }
+  .quiz-q { margin-bottom: 16px; }
+  .quiz-q p { font-weight: 700; margin-bottom: 8px; }
+  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz-fb { margin-top: 8px; font-size: 14.5px; font-weight: 700; min-height: 20px; }
+  .quiz-fb.ok { color: var(--blue); }
+  .quiz-fb.err { color: var(--warm); }
+  .sources-row { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
+
+  .glossary-card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 26px; margin-bottom: 32px; }
+  .search-input { width: 100%; max-width: 420px; min-height: 44px; padding: 10px 14px; font-family: inherit; font-size: 16px; border-radius: 8px; border: 1.5px solid var(--text); background: var(--bg); color: var(--text); margin-bottom: 16px; }
+  .glossary-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .glossary-item { background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 12px; }
+
+  footer { background: var(--footer-bg); color: var(--footer-text); padding: 32px 20px; margin-top: 20px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+  .footer-inner a { color: #bfe3ee; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .two-col, .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; padding: 12px; }
+    .mod-nav { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+    .mod-nav a { white-space: nowrap; }
+  }
+  @media (max-width: 600px) {
+    .module-card { padding: 18px; }
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr { border: 1.5px solid var(--line); border-radius: 8px; margin-bottom: 12px; padding: 10px; background: var(--bg); }
+    td { border: none; padding: 6px 4px; }
+    td::before { content: attr(data-label) ": "; font-weight: 800; color: var(--muted); }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero-band">
+  <div class="container">
+    <div class="hero-top">
+      <div class="meta-line">Jesse Rogers (Casper Trading) · Bölüm 2 / 4</div>
+      <button id="themeToggle" type="button">Tema: Sistem</button>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>İlk Mum Değer (First Candle Value) Stratejisi</h1>
+        <p>Her gün aynı saatte, tek bir zaman diliminde çalışan "sıkıcı ama kârlı" mekanik sistemi adım adım kuruyoruz. Tahmin yok: sadece ilk 15 dakikanın hacim profili ve net kapanış kuralları var.</p>
+        <div class="stats-row">
+          <div class="stat-pill">2 Video</div>
+          <div class="stat-pill">3 Modül</div>
+          <div class="stat-pill">4 İnteraktif Araç</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <h3>Önkoşul ve Renk Anlamları</h3>
+        <p style="font-size:14px; margin-bottom:12px;">Önkoşul: <a href="bolum-1.html">Bölüm 1 (VAH, VAL, POC kavramları)</a>.</p>
+        <div class="legend-item"><span class="swatch" style="background:var(--band);"></span><span>Bant: İlk 15 dakika değer alanı</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--blue);"></span><span>Mavi: Hedef (2:1 R:R) ve onaylı kırılım</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--warm);"></span><span>Sıcak: Hatalı erken giriş / zarar</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span>Pembe: POC ve Stop Loss sınırı</span></div>
+      </div>
+    </div>
+
+    <div class="hero-interactive">
+      <h3>Canlı Akış: 90 Dakikalık İşlem Penceresi</h3>
+      <p style="font-size:15px;">09:30 NY açılışından 11:00 NY kapanışına kadar süren üç aşamayı incele.</p>
+      <div class="btn-group" id="heroBtns">
+        <button type="button" data-st="range" aria-pressed="true">1. 09:30–09:45 Aralığı</button>
+        <button type="button" data-st="confirm" aria-pressed="false">2. Gövde Kapanışı</button>
+        <button type="button" data-st="exec" aria-pressed="false">3. POC Stop & 2:1 Hedef</button>
+      </div>
+      <div class="svg-wrap" id="heroSvgWrap"></div>
+      <p class="step-caption" id="heroCaption"></p>
+      <p class="note-rep">Temsili çizim, gerçek piyasa verisi değil.</p>
+    </div>
+  </div>
+</header>
+
+<div class="main-layout">
+  <aside class="sidebar">
+    <div class="progress-text" id="progressText">0 / 3 modül tamamlandı</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <nav class="mod-nav" id="modNav">
+      <a href="#modul-1" data-mod="1"><span class="dot"></span>1. 15 Dakikalık Kurulum</a>
+      <a href="#modul-2" data-mod="2"><span class="dot"></span>2. Onay, Stop ve Risk</a>
+      <a href="#modul-3" data-mod="3"><span class="dot"></span>3. Kayıp Yönetimi ve Test</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- MODUL 1 -->
+    <section class="module-card" id="modul-1">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 1</span>
+          <h2>Kurulum ve 15 Dakikalık Aralığı Çizme</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="1"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Jesse Rogers bu stratejiyi "sıkıcı" olarak tanımlar çünkü ticarette sıkıcı ve tekrarlanabilir olan şey kârlıdır. Günde 90 dakikadan kısa sürede işlemi bitirerek aşırı işlem yapmanın (overtrading) önüne geçersin.</p>
+          <p><strong>5 dakikalık (5-minute)</strong> grafiği aç ve New York saatiyle <strong>09:30'da</strong> masaya otur. 09:30, 09:35 ve 09:40'ta başlayan toplam <strong>üç adet 5 dakikalık mumun</strong> 09:45'te kapanmasını bekle.</p>
+          <p>Ardından <strong>Fixed Range Volume Profile</strong> aracını bu ilk 15 dakikanın üzerine sürükle. Üst zaman dilimlerine veya başka çizgilere ihtiyacın yok; sadece VAH, VAL ve POC yeterlidir.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Enstrümana Göre Profil Ayarları</h3>
+          <div class="btn-group" id="instBtns">
+            <button type="button" data-inst="nq" aria-pressed="true">Nasdaq (NQ)</button>
+            <button type="button" data-inst="es" aria-pressed="false">ES / Altın / Diğer</button>
+          </div>
+          <div class="svg-wrap" id="instSvgWrap"></div>
+          <p class="step-caption" id="instCaption"></p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Ayar Adı</th>
+            <th>Doğru Değer</th>
+            <th>Neden Önemli?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Ayar Adı">Rows Layout</td>
+            <td data-label="Doğru Değer">Ticks per row (NQ: 1, Altın/ES: 10)</td>
+            <td data-label="Neden Önemli?">Varsayılan "Number of rows" yerine doğru fiyat çözünürlüğü verir.</td>
+          </tr>
+          <tr>
+            <td data-label="Ayar Adı">Volume</td>
+            <td data-label="Doğru Değer">Total (Up/Down değil)</td>
+            <td data-label="Neden Önemli?">Toplam işlem yoğunluğunu tek profilde net gösterir.</td>
+          </tr>
+          <tr>
+            <td data-label="Ayar Adı">Value Area Volume</td>
+            <td data-label="Doğru Değer">70</td>
+            <td data-label="Neden Önemli?">Bölüm 1'deki %70 adil değer kuralıyla VAH ve VAL'i çizer.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> Jesse, 09:45 mumunu beklemekle 09:40 mumunun 09:45'te kapanmasını karıştıran çok kişi olduğunu söylüyor: 09:30, 09:35 ve 09:40 mumları kapandığında saat tam 09:45 olur ve aralık hazırdır.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Bu aralık tek başına alım-satım sinyali değildir. Sadece günün savaş alanını (VAH, VAL ve POC) çizer.
+      </div>
+
+      <div class="quiz-box" data-quiz="m1">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. 09:30–09:45 NY aralığında 5 dakikalık grafikte kaç mum bulunur?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">3 mum (09:30, 09:35, 09:40)</button>
+            <button type="button" data-ok="0">4 mum</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Nasdaq (NQ) için Fixed Range Volume Profile "Ticks per row" değeri kaç olmalıdır?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">1</button>
+            <button type="button" data-ok="0">10</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak videolar: <a href="https://www.youtube.com/watch?v=9dErM4MFCTY" target="_blank" rel="noopener">This Boring Strategy Made Me Profitable</a> · <a href="https://www.youtube.com/watch?v=BtyU2DEzUpM" target="_blank" rel="noopener">90% of Trading Strategies Are Garbage</a>
+      </div>
+    </section>
+
+    <!-- MODUL 2 -->
+    <section class="module-card" id="modul-2">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 2</span>
+          <h2>Yön Onayı, Giriş ve Risk Yönetimi</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="2"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Yönü belirlemek için ilk 3 mumdan <strong>sonra</strong> bir 5 dakikalık mumun <strong>gövdesini (body)</strong> VAH üstünde veya VAL altında kapatmasını beklersin. Sadece fitil (wick) atması geçersizdir.</p>
+          <p>Giriş mum kapandığı anda yapılır. Ancak saat <strong>11:00 NY</strong> olmadan önce giriş gerçekleşmelidir; 11:00 sonrası yeni işlem açılmaz.</p>
+          <p>Stop Loss, <strong>POC seviyesinin 2 tick ötesine</strong> konur. Örneğin NQ'da 1 tick = 0.25 puan olduğu için POC 756.00 ise long stop 755.50 olur. Hedef ise sabit <strong>2:1 Risk-Ödül (Risk-to-Reward)</strong> oranıdır.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Adım Adım: Fitil Tuzağı (FOMO) vs. Gerçek Onay</h3>
+          <div class="svg-wrap" id="step2SvgWrap"></div>
+          <div class="step-controls">
+            <button type="button" id="step2Prev">Geri</button>
+            <span class="step-counter" id="step2Counter">1 / 3</span>
+            <button type="button" id="step2Next">İleri</button>
+          </div>
+          <p class="step-caption" id="step2Caption"></p>
+          <p class="note-rep">Temsili mum çizimi, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-item">
+          <strong>Kural 1: Kapanışta Gir</strong>
+          VAH üstü kapanışta Long (Alım), VAL altı kapanışta Short (Satım) açılır.
+        </div>
+        <div class="concept-item">
+          <strong>Kural 2: POC ± 2 Tick Stop</strong>
+          POC güçlü bir savunma çizgisidir; fiyat yaklaşsa bile sıkça oradan döner.
+        </div>
+        <div class="concept-item">
+          <strong>Kural 3: 11:00 NY Sınırı</strong>
+          Sabah momentumu dışına taşmamak için tüm girişler 11:00 NY öncesi olmalıdır.
+        </div>
+      </div>
+
+      <div class="example-box">
+        <strong>Videodaki örnekler:</strong> 8 Mayıs 2026 Nasdaq örneğinde 09:45 sonrası VAH üstü kapanışla girilen 2:1 işlem tek günde $3.900 kazandırdı. Başka bir NQ örneğinde $35 riskle $620, bir diğerinde $585 riskle saat 10:10'da $1.170 hedefe ulaşıldı.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> DeepCharts tekrar (replay) modunda mumun oluşurken dev yeşil görünmesine aldanıp kapanmadan girenler, mum fitile dönünce gereksiz zarar yazar. Kapanışı bekle.
+      </div>
+
+      <div class="quiz-box" data-quiz="m2">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. NQ'da 1 tick 0.25 puansa, POC = 18500.00 iken Long işlemde stop kaçta olmalıdır?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">18499.50 (2 tick altı)</button>
+            <button type="button" data-ok="0">18498.00</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. İlk 15 dakikanın içindeki 3. mum VAH üstünde kapanırsa işleme girilir mi?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">Evet, hemen girilir</button>
+            <button type="button" data-ok="1">Hayır, ilk 3 mumdan sonraki kapanış beklenir</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak videolar: <a href="https://www.youtube.com/watch?v=9dErM4MFCTY" target="_blank" rel="noopener">This Boring Strategy</a> · <a href="https://www.youtube.com/watch?v=BtyU2DEzUpM" target="_blank" rel="noopener">90% of Trading Strategies Are Garbage</a>
+      </div>
+    </section>
+
+    <!-- MODUL 3 -->
+    <section class="module-card" id="modul-3">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 3</span>
+          <h2>Kayıp Yönetimi ve 1 Yıllık Geriye Dönük Test</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="3"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>İlk işleminde stop olursan gün bitmiş sayılmaz. Saat hala <strong>11:00 NY öncesi</strong> ise ve bu kez <strong>ters yönde</strong> bir mum kapanışı gelirse ikinci işlemi açabilirsin (fake out dönüşü).</p>
+          <p>Buradaki altın kural: <strong>Yön başına sadece 1 kayıp hakkı</strong> vardır. Aynı yönde ikinci kez zarar edip arka arkaya işlem açamazsın.</p>
+          <p>Jesse'nin Mayıs 2025 – Mayıs 2026 arası Nasdaq üzerinde sıfır yorum (discretion) ile yaptığı 1 yıllık testte bu strateji <strong>%45 kazanma oranı</strong> ile yılda <strong>%95 getiri</strong> üretti.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Beklenti (Expectancy) Hesaplayıcı</h3>
+          <div class="slider-row">
+            <label><span>Kazanma Oranı (Win Rate)</span><span id="wrVal">%45</span></label>
+            <input type="range" id="wrSlider" min="25" max="70" step="1" value="45">
+          </div>
+          <div class="slider-row">
+            <label><span>Ödül / Risk (R:R)</span><span id="rrVal">2.0 : 1</span></label>
+            <input type="range" id="rrSlider" min="1" max="4" step="0.1" value="2">
+          </div>
+          <div class="calc-big" id="expResult">+0.35 R / işlem</div>
+          <div class="calc-formula" id="expFormula">(0.45 × 2.0) - (0.55 × 1) = +0.35R | 100 işlemde +35R (%1 riskle +%35)</div>
+          <div class="svg-wrap" id="expSvgWrap" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> 7 Mayıs 2026'da fiyat VAL altında kapandı ve açılan Short işlem stop oldu. Saat 11:00 öncesi olduğu için ters yönde VAH üstü kapanışla Long açıldı ve gün birkaç yüz dolar artıda kapatıldı (kayıp günü başabaş/kâra döndü).
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> %45 kazanma oranı kulağa düşük gelebilir ama 2:1 oranla birleştiğinde matematiksel beklenti pozitiftir (+0.35R). İlk kayıpta stratejiyi terk etmek yerine en az 30 gün sabit kalmalısın.
+      </div>
+
+      <div class="quiz-box" data-quiz="m3">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Long işlemde stop olduktan sonra fiyat tekrar VAH üstünde kapanırsa ikinci Long açılır mı?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Hayır, yön başına en fazla 1 kayıp hakkı vardır</button>
+            <button type="button" data-ok="0">Evet, gün boyu denenir</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. %45 kazanma oranı ve 2:1 R:R ile işlem başına ortalama beklenti kaç R'dir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">-0.10 R</button>
+            <button type="button" data-ok="1">+0.35 R</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak video: <a href="https://www.youtube.com/watch?v=9dErM4MFCTY" target="_blank" rel="noopener">This Boring Strategy Made Me Profitable (Beginner Friendly)</a>
+      </div>
+    </section>
+
+    <section class="glossary-card" id="sozluk">
+      <h2>Bölüm 2 Sözlüğü</h2>
+      <input type="search" class="search-input" id="glossarySearch" placeholder="Terim ara (ör. Tick, Beklenti, Fitil)...">
+      <div class="glossary-list" id="glossaryList"></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a href="bolum-1.html">← Önceki Bölüm: Açık Artırma Teorisi</a><br>
+      <span style="font-size:13px; color:#9db2b9;">Bölüm 2 / 4 · Kaynak: Jesse Rogers (Casper Trading). Eğitim amaçlıdır, yatırım tavsiyesi değildir.</span>
+    </div>
+    <div>
+      <a href="bolum-3.html">Sonraki Bölüm: Vakum Yöntemi →</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const PREFIX = 'b2_';
+  const safeGet = (k, d) => { try { const v = localStorage.getItem(PREFIX + k); return v === null ? d : v; } catch (e) { return d; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(PREFIX + k, v); } catch (e) {} };
+
+  const themeBtn = document.getElementById('themeToggle');
+  const applyTheme = (mode) => {
+    if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+    else document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = { system: 'Tema: Sistem', light: 'Tema: Açık', dark: 'Tema: Koyu' }[mode] || 'Tema: Sistem';
+  };
+  let currentTheme = safeGet('theme', 'system');
+  applyTheme(currentTheme);
+  themeBtn.addEventListener('click', () => {
+    const o = ['system', 'light', 'dark'];
+    currentTheme = o[(o.indexOf(currentTheme) + 1) % 3];
+    safeSet('theme', currentTheme);
+    applyTheme(currentTheme);
+  });
+
+  const checks = Array.from(document.querySelectorAll('input[data-done]'));
+  const updateProgress = () => {
+    let c = 0;
+    checks.forEach(ch => {
+      const id = ch.getAttribute('data-done');
+      const a = document.querySelector(`.mod-nav a[data-mod="${id}"]`);
+      if (ch.checked) { c++; if (a) a.classList.add('done'); }
+      else if (a) a.classList.remove('done');
+    });
+    document.getElementById('progressText').textContent = `${c} / ${checks.length} modül tamamlandı`;
+    document.getElementById('progressFill').style.width = `${(c / checks.length) * 100}%`;
+  };
+  checks.forEach(ch => {
+    const id = ch.getAttribute('data-done');
+    ch.checked = safeGet('mod_' + id, '0') === '1';
+    ch.addEventListener('change', () => { safeSet('mod_' + id, ch.checked ? '1' : '0'); updateProgress(); });
+  });
+  updateProgress();
+
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    const fb = q.querySelector('.quiz-fb');
+    const btns = q.querySelectorAll('button');
+    btns.forEach(b => b.addEventListener('click', () => {
+      btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      fb.className = b.getAttribute('data-ok') === '1' ? 'quiz-fb ok' : 'quiz-fb err';
+      fb.textContent = b.getAttribute('data-ok') === '1'
+        ? 'Doğru. Mekanik kuralı tam uyguladın.'
+        : 'Yanlış. İpucu: Zaman penceresi ve kapanış kurallarını kontrol et.';
+    }));
+  });
+
+  const svgLabel = (x, y, txt, color = 'var(--text)', anchor = 'middle') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13" font-weight="800" fill="${color}" stroke="var(--panel)" stroke-width="4" paint-order="stroke">${txt}</text>`;
+
+  // Hero
+  let heroSt = 'range';
+  const heroCaps = {
+    range: '1. Adım: 09:30–09:45 arası 3 adet 5m mumun üstüne Fixed Range Volume Profile çizilir (VAH, POC, VAL).',
+    confirm: '2. Adım: İlk 3 mumdan sonraki 5m mum gövdesini VAH üstünde kapatınca Long onayı gelir (11:00 NY öncesi).',
+    exec: '3. Adım: Kapanışta gir, Stopu POC 2 tick altına koy, hedefi tam 2:1 R:R seviyesine yerleştir.'
+  };
+  const renderHero = () => {
+    const wrap = document.getElementById('heroSvgWrap');
+    const w = Math.max(320, wrap.clientWidth || 700);
+    const h = 225;
+    let extra = '';
+    if (heroSt === 'confirm' || heroSt === 'exec') {
+      extra += `<rect x="${w*0.36}" y="70" width="16" height="45" fill="var(--blue)" rx="2"/>`
+        + `<line x1="${w*0.36+8}" y1="62" x2="${w*0.36+8}" y2="122" stroke="var(--blue)" stroke-width="2"/>`
+        + svgLabel(w*0.36+8, 52, 'Onay Kapanışı (Giriş)', 'var(--blue)');
+    }
+    if (heroSt === 'exec') {
+      extra += `<line x1="${w*0.36}" y1="145" x2="${w-30}" y2="145" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="5 3"/>`
+        + svgLabel(w-34, 162, 'Stop: POC - 2 Tick', 'var(--accent)', 'end')
+        + `<line x1="${w*0.36}" y1="26" x2="${w-30}" y2="26" stroke="var(--blue)" stroke-width="2.5"/>`
+        + svgLabel(w-34, 20, 'Hedef: Sabit 2:1 R:R', 'var(--blue)', 'end')
+        + `<path d="M ${w*0.36+16},74 L ${w*0.58},88 L ${w*0.75},44 L ${w-35},26" fill="none" stroke="var(--text)" stroke-width="3"/>`;
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="First Candle Value adımları">
+      <rect x="25" y="92" width="${w*0.28}" height="82" fill="var(--band)" opacity="0.6" rx="5"/>
+      <line x1="25" y1="92" x2="${w-25}" y2="92" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line x1="25" y1="133" x2="${w-25}" y2="133" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="25" y1="174" x2="${w-25}" y2="174" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      ${svgLabel(30, 86, 'VAH', 'var(--text)', 'start')}
+      ${svgLabel(30, 127, 'POC', 'var(--accent)', 'start')}
+      ${svgLabel(30, 190, 'VAL', 'var(--text)', 'start')}
+      ${svgLabel(25 + w*0.14, 206, '09:30–09:45 (3 Mum)', 'var(--muted)')}
+      ${extra}
+    </svg>`;
+    document.getElementById('heroCaption').textContent = heroCaps[heroSt];
+  };
+  document.querySelectorAll('#heroBtns button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#heroBtns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    heroSt = b.getAttribute('data-st');
+    renderHero();
+  }));
+
+  // Mod 1 Instrument
+  let instMode = 'nq';
+  const renderInst = () => {
+    const wrap = document.getElementById('instSvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 150;
+    const isNq = instMode === 'nq';
+    const rows = isNq ? '1 Tick' : '10 Tick';
+    const tick = isNq ? '0.25 puan' : 'Değişken (Altın/ES)';
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Profil ayarları">
+      <rect x="20" y="20" width="${w-40}" height="110" rx="8" fill="var(--panel)" stroke="var(--blue)" stroke-width="2"/>
+      ${svgLabel(w/2, 52, `Rows Layout: Ticks per row = ${rows}`, 'var(--blue)')}
+      ${svgLabel(w/2, 82, `Volume: Total  |  Value Area: %70`, 'var(--text)')}
+      ${svgLabel(w/2, 112, `1 Tick = ${tick}`, 'var(--muted)')}
+    </svg>`;
+    document.getElementById('instCaption').textContent = isNq
+      ? 'Nasdaq (NQ) için Rows Layout = 1 tick kullanılır; 2 tick stop 0.50 puan demektir.'
+      : 'Altın (Gold) veya S&P 500 (ES) gibi piyasalarda Rows Layout = 10 tick seçilir.';
+  };
+  document.querySelectorAll('#instBtns button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#instBtns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    instMode = b.getAttribute('data-inst');
+    renderInst();
+  }));
+
+  // Mod 2 Step
+  let step2 = 1;
+  const step2Caps = [
+    '1. Mum açıkken fiyat VAH üstüne fırlar; sabırsız yatırımcı kapanışı beklemeden alır (FOMO).',
+    '2. Mum kapanmadan satıcılar basar ve gövde VAH içinde kapanır — yukarıda sadece fitil kalır.',
+    '3. Sabırla bekleyen yatırımcı ise gerçekten VAH üstünde gövde kapatan sonraki mumda güvenle girer.'
+  ];
+  const renderStep2 = () => {
+    const wrap = document.getElementById('step2SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 185;
+    let body = '';
+    if (step2 === 1) {
+      body = `<rect x="${w*0.42}" y="45" width="24" height="75" fill="var(--warm)" rx="3"/>`
+        + svgLabel(w*0.42+12, 32, 'Kapanmamış Mum (FOMO!)', 'var(--warm)');
+    } else if (step2 === 2) {
+      body = `<line x1="${w*0.42+12}" y1="40" x2="${w*0.42+12}" y2="120" stroke="var(--warm)" stroke-width="3"/>`
+        + `<rect x="${w*0.42}" y="96" width="24" height="24" fill="var(--warm)" rx="3"/>`
+        + svgLabel(w*0.42+12, 28, 'Fitil Kaldı! (Giriş Yok)', 'var(--warm)');
+    } else {
+      body = `<line x1="${w*0.35+10}" y1="45" x2="${w*0.35+10}" y2="120" stroke="var(--muted)" stroke-width="2"/>`
+        + `<rect x="${w*0.35}" y="96" width="20" height="24" fill="var(--muted)" rx="3"/>`
+        + `<rect x="${w*0.58}" y="42" width="24" height="44" fill="var(--blue)" rx="3"/>`
+        + svgLabel(w*0.58+12, 28, 'Gövde Kapanışı = Giriş', 'var(--blue)');
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Fitil vs Gövde">
+      <rect x="20" y="90" width="${w-40}" height="70" fill="var(--band)" opacity="0.5" rx="6"/>
+      <line x1="20" y1="90" x2="${w-20}" y2="90" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4"/>
+      ${svgLabel(28, 84, 'VAH', 'var(--text)', 'start')}
+      ${body}
+    </svg>`;
+    document.getElementById('step2Counter').textContent = `${step2} / 3`;
+    document.getElementById('step2Caption').textContent = step2Caps[step2 - 1];
+  };
+  document.getElementById('step2Prev').addEventListener('click', () => { step2 = step2 > 1 ? step2 - 1 : 3; renderStep2(); });
+  document.getElementById('step2Next').addEventListener('click', () => { step2 = step2 < 3 ? step2 + 1 : 1; renderStep2(); });
+
+  // Mod 3 Expectancy Calc
+  const wrSlider = document.getElementById('wrSlider');
+  const rrSlider = document.getElementById('rrSlider');
+  const renderExp = () => {
+    const wr = parseFloat(wrSlider.value) / 100;
+    const rr = parseFloat(rrSlider.value);
+    const lr = 1 - wr;
+    const exp = (wr * rr) - (lr * 1);
+    document.getElementById('wrVal').textContent = `%${Math.round(wr * 100)}`;
+    document.getElementById('rrVal').textContent = `${rr.toFixed(1)} : 1`;
+    const sign = exp >= 0 ? '+' : '';
+    const el = document.getElementById('expResult');
+    el.textContent = `${sign}${exp.toFixed(2)} R / işlem`;
+    el.style.color = exp >= 0 ? 'var(--blue)' : 'var(--warm)';
+    document.getElementById('expFormula').textContent = `(${wr.toFixed(2)} × ${rr.toFixed(1)}) - (${lr.toFixed(2)} × 1) = ${sign}${exp.toFixed(2)}R | 100 işlemde ${sign}${(exp * 100).toFixed(0)}R`;
+
+    const wrap = document.getElementById('expSvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 110;
+    const winW = Math.min(w - 60, Math.max(10, (wr * rr / 3) * (w - 80)));
+    const lossW = Math.min(w - 60, Math.max(10, (lr / 3) * (w - 80)));
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Beklenti çubukları">
+      <rect x="20" y="20" width="${winW}" height="24" rx="4" fill="var(--blue)"/>
+      ${svgLabel(26 + winW, 37, `Kazanç: +${(wr*rr).toFixed(2)}R`, 'var(--blue)', 'start')}
+      <rect x="20" y="60" width="${lossW}" height="24" rx="4" fill="var(--warm)"/>
+      ${svgLabel(26 + lossW, 77, `Kayıp: -${lr.toFixed(2)}R`, 'var(--warm)', 'start')}
+    </svg>`;
+  };
+  wrSlider.addEventListener('input', renderExp);
+  rrSlider.addEventListener('input', renderExp);
+
+  // Glossary
+  const terms = [
+    ['Fixed Range Volume Profile', 'Sabit Aralık Hacim Profili', 'Seçtiğin iki zaman noktası arasındaki fiyatların hacim dağılımını çizer.'],
+    ['Tick', 'En Küçük Fiyat Adımı', 'Bir enstrümanın hareket edebileceği minimum birim (NQ için 0.25 puan).'],
+    ['Body Closure', 'Gövde Kapanışı', 'Mumun fitil yerine gerçek gövdesiyle seviye dışında kapanması.'],
+    ['Expectancy', 'Beklenti Değeri', 'Kazanma oranı ve ödül/risk oranına göre işlem başına ortalama beklenen R kazancı.'],
+    ['Re-entry', 'Yeniden Giriş', 'İlk işlem stop olduktan sonra 11:00 NY öncesi ters yönde gelen yeni onay.']
+  ];
+  const renderGlossary = (q = '') => {
+    const n = q.trim().toLowerCase();
+    const res = terms.filter(t => t.some(x => x.toLowerCase().includes(n)));
+    document.getElementById('glossaryList').innerHTML = res.map(t =>
+      `<div class="glossary-item"><strong>${t[0]}</strong><div style="font-size:13.5px;color:var(--muted);margin-bottom:4px;">${t[1]}</div><div style="font-size:14.5px;">${t[2]}</div></div>`
+    ).join('') || '<p>Eşleşen terim bulunamadı.</p>';
+  };
+  document.getElementById('glossarySearch').addEventListener('input', e => renderGlossary(e.target.value));
+  renderGlossary();
+
+  const redrawAll = () => { renderHero(); renderInst(); renderStep2(); renderExp(); };
+  redrawAll();
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => redrawAll());
+    ['heroSvgWrap', 'instSvgWrap', 'step2SvgWrap', 'expSvgWrap'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+  }
+}
+</script>
+</body>
+</html>

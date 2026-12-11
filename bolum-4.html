@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bölüm 4: Kâr Al Olmadan Çıkış ve Emir Akışı | Volume Profile Kursu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfbf2, #0d1c24);
+    --text: light-dark(#13242e, #e4eef0);
+    --muted: light-dark(#4b5c64, #9db2b9);
+    --band: light-dark(#bfe3ee, #174152);
+    --band-light: light-dark(#e6f3f6, #12303c);
+    --warm: light-dark(#a8551b, #e0925a);
+    --accent: light-dark(#d6127e, #ff5aab);
+    --blue: light-dark(#1c6d88, #62c3de);
+    --panel: light-dark(#ffffff, #112a35);
+    --line: light-dark(#dcd8c4, #27495a);
+    --btn-active-bg: light-dark(#13242e, #62c3de);
+    --btn-active-text: light-dark(#fbfbf2, #0d1c24);
+    --footer-bg: light-dark(#13242e, #081217);
+    --footer-text: light-dark(#e4eef0, #e4eef0);
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Overpass', sans-serif; font-size: 16px; line-height: 1.55; overflow-x: hidden; }
+  h1, h2, h3 { font-weight: 800; line-height: 1.08; margin: 0 0 14px 0; color: var(--text); }
+  h1 { font-size: clamp(30px, 4.5vw, 48px); }
+  h2 { font-size: clamp(26px, 3.2vw, 34px); }
+  h3 { font-size: 20px; }
+  p { margin: 0 0 14px 0; max-width: 70ch; font-size: 16.5px; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+
+  button { font-family: inherit; font-size: 15px; font-weight: 700; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid var(--text); background: var(--panel); color: var(--text); cursor: pointer; transition: background 0.15s, color 0.15s; }
+  button:hover { background: var(--band-light); }
+  button[aria-pressed="true"], button.active { background: var(--btn-active-bg); color: var(--btn-active-text); border-color: var(--btn-active-bg); }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  .hero-band { background: var(--band); padding: 28px 0 36px 0; border-bottom: 1.5px solid var(--line); }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .meta-line { font-size: 15px; font-weight: 700; }
+  .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .stat-pill { background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
+  .legend-card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 10px; padding: 18px; }
+  .legend-card h3 { margin-bottom: 10px; font-size: 17px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px; }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; border: 1px solid var(--line); }
+  .hero-interactive { margin-top: 26px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 20px; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .svg-wrap { width: 100%; position: relative; }
+  .svg-wrap svg { display: block; width: 100%; height: auto; }
+  .note-rep { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .main-layout { display: grid; grid-template-columns: 270px 1fr; gap: 32px; padding: 36px 20px; max-width: 1200px; margin: 0 auto; align-items: start; }
+  .sidebar { position: sticky; top: 20px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 18px; }
+  .progress-text { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .progress-track { width: 100%; height: 10px; background: var(--band-light); border-radius: 6px; overflow: hidden; margin-bottom: 16px; border: 1px solid var(--line); }
+  .progress-fill { height: 100%; width: 0%; background: var(--blue); transition: width 0.25s; }
+  .mod-nav { display: flex; flex-direction: column; gap: 8px; }
+  .mod-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 14.5px; }
+  .mod-nav a:hover { background: var(--band-light); }
+  .mod-nav a.done .dot { background: var(--blue); border-color: var(--blue); }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; }
+
+  .module-card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 28px; margin-bottom: 32px; }
+  .module-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1.5px solid var(--line); }
+  .mod-tag { display: inline-block; background: var(--band-light); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px; }
+  .done-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--text); border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; background: var(--bg); user-select: none; }
+  .done-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1.05fr; gap: 24px; align-items: start; margin-bottom: 20px; }
+  .tool-box { background: var(--band-light); border: 1.5px solid var(--line); border-radius: 10px; padding: 16px; }
+  .step-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .step-counter { font-weight: 800; font-size: 14px; color: var(--muted); }
+  .step-caption { margin-top: 10px; font-size: 15px; font-weight: 600; }
+
+  .concepts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+  .concept-item { background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 14px; }
+  .concept-item strong { display: block; margin-bottom: 6px; color: var(--blue); }
+  .example-box { background: var(--band-light); border-left: 5px solid var(--blue); border-radius: 8px; padding: 16px; margin: 18px 0; }
+  .important-box { background: var(--bg); border: 1.5px solid var(--accent); border-left: 6px solid var(--accent); border-radius: 8px; padding: 16px; margin: 18px 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1.5px solid var(--line); }
+  th { background: var(--band-light); font-weight: 800; }
+
+  .quiz-box { margin-top: 22px; padding-top: 18px; border-top: 1.5px solid var(--line); }
+  .quiz-q { margin-bottom: 16px; }
+  .quiz-q p { font-weight: 700; margin-bottom: 8px; }
+  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz-fb { margin-top: 8px; font-size: 14.5px; font-weight: 700; min-height: 20px; }
+  .quiz-fb.ok { color: var(--blue); }
+  .quiz-fb.err { color: var(--warm); }
+  .sources-row { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
+
+  .glossary-card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 26px; margin-bottom: 32px; }
+  .search-input { width: 100%; max-width: 420px; min-height: 44px; padding: 10px 14px; font-family: inherit; font-size: 16px; border-radius: 8px; border: 1.5px solid var(--text); background: var(--bg); color: var(--text); margin-bottom: 16px; }
+  .glossary-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .glossary-item { background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 12px; }
+
+  footer { background: var(--footer-bg); color: var(--footer-text); padding: 32px 20px; margin-top: 20px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+  .footer-inner a { color: #bfe3ee; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .two-col, .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; padding: 12px; }
+    .mod-nav { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+    .mod-nav a { white-space: nowrap; }
+  }
+  @media (max-width: 600px) {
+    .module-card { padding: 18px; }
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr { border: 1.5px solid var(--line); border-radius: 8px; margin-bottom: 12px; padding: 10px; background: var(--bg); }
+    td { border: none; padding: 6px 4px; }
+    td::before { content: attr(data-label) ": "; font-weight: 800; color: var(--muted); }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero-band">
+  <div class="container">
+    <div class="hero-top">
+      <div class="meta-line">Jesse Rogers & Emery Gams · Bölüm 4 / 4</div>
+      <button id="themeToggle" type="button">Tema: Sistem</button>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Kâr Al Olmadan Çıkış, Canlı Emir Akışı ve Kurumsal Bakış</h1>
+        <p>Sabit Kâr Al (Take Profit) emrini bırakıp stopu takip ederek kazançları nasıl büyüteceğini, Bookmap üzerinde pasif likidite ile CVD'yi nasıl okuyacağını ve kurumsal masa mantığını öğreniyoruz.</p>
+        <div class="stats-row">
+          <div class="stat-pill">3 Video</div>
+          <div class="stat-pill">3 Modül</div>
+          <div class="stat-pill">4 İnteraktif Araç</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <h3>Önkoşul ve Renk Anlamları</h3>
+        <p style="font-size:14px; margin-bottom:12px;">Önkoşul: <a href="bolum-1.html">Bölüm 1</a> ve <a href="bolum-2.html">Bölüm 2</a>.</p>
+        <div class="legend-item"><span class="swatch" style="background:var(--band);"></span><span>Bant: Pasif likidite duvarı / aralık</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--blue);"></span><span>Mavi: Stop takibiyle büyüyen kâr</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--warm);"></span><span>Sıcak: Tuzaklanan emirler / CVD uyarısı</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span>Pembe: Çıkış / Stop tetik noktası</span></div>
+      </div>
+    </div>
+
+    <div class="hero-interactive">
+      <h3>Karşılaştırma: Sabit Hedef (1.57R) vs. Stop Takibi (3.9R–5R)</h3>
+      <p style="font-size:15px;">Jesse Rogers'ın 10.000 dolarlık hesabı 1 yıldan kısa sürede 228.000 dolara taşıdığı çıkış farkını incele.</p>
+      <div class="btn-group" id="heroBtns">
+        <button type="button" data-ex="tp" aria-pressed="true">Sabit Kâr Al (1.57R)</button>
+        <button type="button" data-ex="trail" aria-pressed="false">Yapısal Stop Takibi (3.9R)</button>
+        <button type="button" data-ex="of" aria-pressed="false">Emir Akışı Girişi + Takip (~5R)</button>
+      </div>
+      <div class="svg-wrap" id="heroSvgWrap"></div>
+      <p class="step-caption" id="heroCaption"></p>
+      <p class="note-rep">Temsili çizim, gerçek piyasa verisi değil.</p>
+    </div>
+  </div>
+</header>
+
+<div class="main-layout">
+  <aside class="sidebar">
+    <div class="progress-text" id="progressText">0 / 3 modül tamamlandı</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <nav class="mod-nav" id="modNav">
+      <a href="#modul-1" data-mod="1"><span class="dot"></span>1. Kâr Al Olmadan Çıkış</a>
+      <a href="#modul-2" data-mod="2"><span class="dot"></span>2. Bookmap, Pasif Emir & CVD</a>
+      <a href="#modul-3" data-mod="3"><span class="dot"></span>3. Kurumsal Mekanikler</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- MODUL 1 -->
+    <section class="module-card" id="modul-1">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 1</span>
+          <h2>Kâr Al (TP) Emrini Bırak, Stopu Takip Et</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="1"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Jesse, Tradeovate hesabını 5 Kasım 2025'ten itibaren 10.000 dolardan 228.000 dolara (212.000 dolar kâr) çıkarırken en büyük farkı <strong>Take Profit (TP) emri kullanmayı bırakarak</strong> yarattığını söylüyor.</p>
+          <p>Sabit hedef koymak sadece psikolojik konfor sağlar; oysa işleme girerken nasıl tepki bekliyorsan çıkarken de fiyatın tepkisine göre hareket etmelisin. "Hedef koyma, stopu takip et (Trail, don't target)."</p>
+          <p>Bunu iki yolla yapabilirsin: 1) <strong>Yapısal Takip</strong> (yeni oluşan her swing noktasına stop çekmek), 2) <strong>Emir Akışı Takibi</strong> (tuzaklanan karşı tarafın arkasına stop koymak).</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Adım Adım: Swing Noktasıyla Stop Takibi</h3>
+          <div class="svg-wrap" id="step1SvgWrap"></div>
+          <div class="step-controls">
+            <button type="button" id="step1Prev">Geri</button>
+            <span class="step-counter" id="step1Counter">1 / 4</span>
+            <button type="button" id="step1Next">İleri</button>
+          </div>
+          <p class="step-caption" id="step1Caption"></p>
+          <p class="note-rep">Temsili mum çizimi, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <strong>Videodaki örnekler:</strong> 2 Temmuz işleminde sabit hedef 1.57R verirken swing noktalarından stop takibi 3.9R, emir akışı girişi ise yaklaşık 5R ($52.000 kâr) sağladı. Bir diğer işlemde ise sadece 3 kontratla $10.000 kazanıldı.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Her gün büyük trend olmaz (ayda yaklaşık 5 kez olur). Ama yakaladığın o 5 günde erken çıkmazsan, normal günlerin tüm küçük kayıplarını fazlasıyla örtersin.
+      </div>
+
+      <div class="quiz-box" data-quiz="m1">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Sabit Take Profit (TP) emrinin en büyük dezavantajı nedir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Kâr yerine konfora odaklanır ve büyük trendleri erken keser</button>
+            <button type="button" data-ok="0">Stop loss koymayı engeller</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Yapısal stop takibinde swing noktası nasıl tanımlanır?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">İki yanındaki mumlardan daha yüksek tepe veya daha düşük dip yapan mum</button>
+            <button type="button" data-ok="0">Sadece yuvarlak saat başı mumları</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak video: <a href="https://www.youtube.com/watch?v=zo59yVLPhD0" target="_blank" rel="noopener">Stop Using Take Profit Orders To Become Profitable FAST</a>
+      </div>
+    </section>
+
+    <!-- MODUL 2 -->
+    <section class="module-card" id="modul-2">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 2</span>
+          <h2>Bookmap, Pasif Likidite ve CVD</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="2"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Canlı işlemlerde Bookmap veya DeepDOM ekranı iki aktörü gösterir: <strong>Agresif yatırımcılar</strong> (piyasa emriyle hemen alan/satanlar, baloncuklar) ve <strong>Pasif yatırımcılar</strong> (limit emirle duvar kuranlar, ısı haritası çizgileri).</p>
+          <p><strong>CVD (Cumulative Volume Delta)</strong>, seans başından beri agresif alıcılar ile agresif satıcılar arasındaki net farkı ölçer. Jesse bunu harika bir benzetmeyle anlatır: Pasif duvar, kapıyı tutan 140 kiloluk (300 lb) bir adamdır; alıcıların kapıyı kırması için geriden hızlanarak (artan CVD) koşması gerekir.</p>
+          <p><strong>Bant Hızı (Tape Speed)</strong> ise kritik seviyelere yaklaşırken emir akışının hızlanmasıdır ve kırılımın habercisidir.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Senaryo Seçici: Kapı Duvarı ve CVD Testi</h3>
+          <div class="btn-group" id="cvdBtns">
+            <button type="button" data-c="break" aria-pressed="true">Hızlanan CVD → Kırılım</button>
+            <button type="button" data-c="absorb" aria-pressed="false">Emilim (Absorption)</button>
+            <button type="button" data-c="div" aria-pressed="false">CVD Uyumsuzluğu</button>
+          </div>
+          <div class="svg-wrap" id="cvdSvgWrap"></div>
+          <p class="step-caption" id="cvdCaption"></p>
+          <p class="note-rep">Temsili akış şeması, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-item">
+          <strong>SDP (Session Delta Profile)</strong>
+          Tek taraflı agresif alım veya satımların hangi fiyatta yoğunlaştığını gösteren barometredir.
+        </div>
+        <div class="concept-item">
+          <strong>Emilim (Absorption)</strong>
+          Agresif piyasa emirleri duvarı dövmesine rağmen fiyatın ilerleyememesi; karşı tarafın tüm emirleri yutmasıdır.
+        </div>
+        <div class="concept-item">
+          <strong>Tuzaklanmış Emirler</strong>
+          Stop takibi, son tuzaklanan agresif alıcı/satıcı kümesinin arkasına yerleştirilir.
+        </div>
+      </div>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> İlk Mum Değer canlı yayınında fiyat 09:30–09:45 VAH üstünde kapanınca Jesse Bookmap'te pasif alıcıların satıcıları emdiğini gördü, 26730 → 26750 → 26770 seviyelerine stop çekerek yaklaşık 1 saatte $4.800 kârla kapattı.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Fiyat yeni dip yaparken CVD aynı hızda düşmüyorsa (CVD uyumsuzluğu), düşüş agresif satıştan değil altta pasif alıcı olmamasından kaynaklanıyordur; aşağıda ilk büyük pasif duvarda sert dönüş riski doğar.
+      </div>
+
+      <div class="quiz-box" data-quiz="m2">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Büyük bir pasif satış duvarını kırmak için CVD'nin nasıl davranması beklenir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Duvara yaklaşmadan önce hızla yükselmesi</button>
+            <button type="button" data-ok="0">Tamamen sıfırlanması</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Agresif satıcılar yoğun satış yapmasına rağmen fiyat düşmüyorsa ne gerçekleşiyordur?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Pasif alıcılar satışları emiyordur (Absorption)</button>
+            <button type="button" data-ok="0">Borsa kapalıdır</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak videolar: <a href="https://www.youtube.com/watch?v=-o2vx2zxKdQ" target="_blank" rel="noopener">LIVE TRADING The First Candle Value Strategy</a> · <a href="https://www.youtube.com/watch?v=WoI74F6zWCA" target="_blank" rel="noopener">I Traded With The World's #1 Trader</a>
+      </div>
+    </section>
+
+    <!-- MODUL 3 -->
+    <section class="module-card" id="modul-3">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 3</span>
+          <h2>Kurumsal Mekanikler: Braketing, Spoofing ve VWAP</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="3"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Kurumsal yatırımcı Emery Gams (16 yıllık tecrübe, buy-side hedge fon arka planı), emir akışının bir strateji değil <strong>piyasanın matematiği</strong> olduğunu anlatıyor. Fiyat yatay sıkıştığında buna <strong>Braketing</strong> denir; piyasa yeni değer aralığını pazarlık eder.</p>
+          <p>Emir defterinde uzakta görünen dev limit emirler çoğunlukla <strong>Spoofing</strong> yani "pokerde blöf" gibidir; fiyat yaklaştığında silinebilir (reload olup olmadığına bakılır). 25.000 gibi yuvarlak sayılardaki yoğunluk ise psikolojiden çok opsiyon piyasası yapıcılarının <strong>gamma hedge</strong> seviyelerinden kaynaklanır.</p>
+          <p>Hareketli ortalama olarak Emery ve Jesse gün içi işlemlerde 200 EMA yerine kurumsal algoritmaların referans aldığı <strong>VWAP</strong> (1 ve 2 standart sapma bantlarıyla) kullanır.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Senaryo: Yuvarlak Sayı (25.000) Duvar Testi</h3>
+          <div class="btn-group" id="inst3Btns">
+            <button type="button" data-i="vanish" aria-pressed="true">Emirler Silinir / Yenilenmez</button>
+            <button type="button" data-i="reload" aria-pressed="false">Emirler Yenilenir (Reload)</button>
+          </div>
+          <div class="svg-wrap" id="inst3SvgWrap"></div>
+          <p class="step-caption" id="inst3Caption"></p>
+          <p class="note-rep">Temsili senaryo, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kurumsal Kavram</th>
+            <th>Gerçek İşlevi</th>
+            <th>Günlük İşlemde Dikkat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Kurumsal Kavram">Spoofing</td>
+            <td data-label="Gerçek İşlevi">Fiyata uzak konan büyük emirlerle sahte baskı hissi yaratmak.</td>
+            <td data-label="Günlük İşlemde Dikkat">Uzak emirlere değil, fiyat değdiğinde emirlerin yenilenip yenilenmediğine bak.</td>
+          </tr>
+          <tr>
+            <td data-label="Kurumsal Kavram">VWAP (09:30 / 18:00 ET)</td>
+            <td data-label="Gerçek İşlevi">Kurumsal algoritmaların yeniden pozisyon yüklediği hacim ağırlıklı ortalama.</td>
+            <td data-label="Günlük İşlemde Dikkat">Gün içi 200 EMA yerine VWAP ve 1–2 SD bantlarını izle.</td>
+          </tr>
+          <tr>
+            <td data-label="Kurumsal Kavram">Gün İçi Hedge</td>
+            <td data-label="Gerçek İşlevi">Aynı anda hem Long hem Short açarak zararı saklamaya çalışmak.</td>
+            <td data-label="Günlük İşlemde Dikkat">Emery ve Jesse kesinlikle yasaklar: iki yönde birden para kaybedebilirsin.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> Emery ile canlı yayında 25.000 seviyesinde bekleyen 75 kontratlık emir kümesi ve sonrasında 25.011 civarında beliren agresif kırmızı baloncuk izlendi; Jesse stopunu 25.011'e çekerek kârı korudu ve günü $4.400 artıda kapattı.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Emery Gams'in altın kuralı: Vadeli (futures) gün içi işlemlerde zarar kesmek yerine ters yönde hedge pozisyonu açma. Fikrin geçersizse stop ol ve temiz kafayla bir sonraki kurulumu bekle.
+      </div>
+
+      <div class="quiz-box" data-quiz="m3">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. 25.000 gibi yuvarlak fiyatlarda neden büyük pasif emirler birikir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Opsiyon piyasasındaki strike ve dealer gamma hedge seviyeleri yüzünden</button>
+            <button type="button" data-ok="0">Sadece grafik yazılımları öyle çizdiği için</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Kurumsal algoritmaların gün içi referans noktası olarak kullandığı gösterge hangisidir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">VWAP</button>
+            <button type="button" data-ok="0">5 dakikalık 200 EMA</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak video: <a href="https://www.youtube.com/watch?v=WoI74F6zWCA" target="_blank" rel="noopener">I Traded With The World's #1 Trader</a>
+      </div>
+    </section>
+
+    <section class="glossary-card" id="sozluk">
+      <h2>Bölüm 4 Sözlüğü</h2>
+      <input type="search" class="search-input" id="glossarySearch" placeholder="Terim ara (ör. CVD, VWAP, Spoofing)...">
+      <div class="glossary-list" id="glossaryList"></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <a href="bolum-3.html">← Önceki Bölüm: Vakum Yöntemi</a><br>
+      <span style="font-size:13px; color:#9db2b9;">Bölüm 4 / 4 · Kaynak: Jesse Rogers & Emery Gams. Eğitim amaçlıdır, yatırım tavsiyesi değildir.</span>
+    </div>
+    <div>
+      <a href="bolum-1.html">Başa Dön: Bölüm 1 →</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const PREFIX = 'b4_';
+  const safeGet = (k, d) => { try { const v = localStorage.getItem(PREFIX + k); return v === null ? d : v; } catch (e) { return d; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(PREFIX + k, v); } catch (e) {} };
+
+  const themeBtn = document.getElementById('themeToggle');
+  const applyTheme = (mode) => {
+    if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+    else document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = { system: 'Tema: Sistem', light: 'Tema: Açık', dark: 'Tema: Koyu' }[mode] || 'Tema: Sistem';
+  };
+  let currentTheme = safeGet('theme', 'system');
+  applyTheme(currentTheme);
+  themeBtn.addEventListener('click', () => {
+    const o = ['system', 'light', 'dark'];
+    currentTheme = o[(o.indexOf(currentTheme) + 1) % 3];
+    safeSet('theme', currentTheme);
+    applyTheme(currentTheme);
+  });
+
+  const checks = Array.from(document.querySelectorAll('input[data-done]'));
+  const updateProgress = () => {
+    let c = 0;
+    checks.forEach(ch => {
+      const id = ch.getAttribute('data-done');
+      const a = document.querySelector(`.mod-nav a[data-mod="${id}"]`);
+      if (ch.checked) { c++; if (a) a.classList.add('done'); }
+      else if (a) a.classList.remove('done');
+    });
+    document.getElementById('progressText').textContent = `${c} / ${checks.length} modül tamamlandı`;
+    document.getElementById('progressFill').style.width = `${(c / checks.length) * 100}%`;
+  };
+  checks.forEach(ch => {
+    const id = ch.getAttribute('data-done');
+    ch.checked = safeGet('mod_' + id, '0') === '1';
+    ch.addEventListener('change', () => { safeSet('mod_' + id, ch.checked ? '1' : '0'); updateProgress(); });
+  });
+  updateProgress();
+
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    const fb = q.querySelector('.quiz-fb');
+    const btns = q.querySelectorAll('button');
+    btns.forEach(b => b.addEventListener('click', () => {
+      btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      fb.className = b.getAttribute('data-ok') === '1' ? 'quiz-fb ok' : 'quiz-fb err';
+      fb.textContent = b.getAttribute('data-ok') === '1'
+        ? 'Doğru. Canlı emir akışı ve çıkış mantığını net kavradın.'
+        : 'Yanlış. İpucu: Stop takibi, CVD ve kurumsal kuralları tekrar incele.';
+    }));
+  });
+
+  const svgLabel = (x, y, txt, color = 'var(--text)', anchor = 'middle') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13" font-weight="800" fill="${color}" stroke="var(--panel)" stroke-width="4" paint-order="stroke">${txt}</text>`;
+
+  // Hero
+  let heroEx = 'tp';
+  const heroCaps = {
+    tp: 'Sabit Kâr Al: Fiyat ilk aralık dibine (1.57R) değdiği an çıkılır; devamındaki büyük düşüş masada bırakılır.',
+    trail: 'Yapısal Stop Takibi: Her yeni tepe/swing noktasına stop çekilerek aynı girişle 3.9R elde edilir.',
+    of: 'Emir Akışı Girişi + Takip: Tuzaklanmış alıcıların arkasına sıkı stop konur; yaklaşık 5R ($52.000) yakalanır.'
+  };
+  const renderHero = () => {
+    const wrap = document.getElementById('heroSvgWrap');
+    const w = Math.max(320, wrap.clientWidth || 700);
+    const h = 220;
+    let mark = '';
+    if (heroEx === 'tp') {
+      mark = `<circle cx="${w*0.42}" cy="108" r="7" fill="var(--warm)"/>`
+        + svgLabel(w*0.42, 132, 'Sabit TP Çıkışı (1.57R)', 'var(--warm)');
+    } else if (heroEx === 'trail') {
+      mark = `<circle cx="${w*0.85}" cy="176" r="7" fill="var(--blue)"/>`
+        + svgLabel(w*0.78, 198, 'Stop Takibiyle Çıkış (3.9R)', 'var(--blue)');
+    } else {
+      mark = `<circle cx="${w*0.22}" cy="44" r="6" fill="var(--accent)"/>`
+        + `<circle cx="${w*0.85}" cy="176" r="7" fill="var(--blue)"/>`
+        + svgLabel(w*0.28, 28, 'Sıkı Emir Akışı Girişi', 'var(--accent)')
+        + svgLabel(w*0.78, 198, 'Yaklaşık 5R Kazanç', 'var(--blue)');
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Çıkış karşılaştırması">
+      <line x1="25" y1="108" x2="${w-25}" y2="108" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      ${svgLabel(30, 102, 'Eski Aralık Dibi', 'var(--muted)', 'start')}
+      <path d="M 35,60 L ${w*0.22},44 L ${w*0.42},108 L ${w*0.52},94 L ${w*0.66},145 L ${w*0.75},132 L ${w*0.88},188" fill="none" stroke="var(--text)" stroke-width="3.5"/>
+      ${mark}
+    </svg>`;
+    document.getElementById('heroCaption').textContent = heroCaps[heroEx];
+  };
+  document.querySelectorAll('#heroBtns button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#heroBtns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    heroEx = b.getAttribute('data-ex');
+    renderHero();
+  }));
+
+  // Mod 1 Step
+  let step1 = 1;
+  const step1Caps = [
+    '1. Giriş: Short açıldıktan sonra ilk stop üstteki ana tepeye yerleştirilir.',
+    '2. İlk Swing: Fiyat aşağı akıp küçük bir geri çekilme tepesi yaptığında stop buraya indirilir (risk azalır).',
+    '3. Kâr Koruma: Her yeni swing noktasında stop basamak basamak aşağı çekilir.',
+    '4. Çıkış: Fiyat son swing tepesini kırdığında işlem otomatik kârla kapanır.'
+  ];
+  const renderStep1 = () => {
+    const wrap = document.getElementById('step1SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 185;
+    let stopY = 34;
+    if (step1 === 2) stopY = 72;
+    if (step1 >= 3) stopY = 108;
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Swing stop takibi">
+      <path d="M 30,45 L ${w*0.28},88 L ${w*0.42},76 L ${w*0.6},128 L ${w*0.72},112 L ${w-30},162" fill="none" stroke="var(--text)" stroke-width="3"/>
+      <line x1="25" y1="${stopY}" x2="${w-25}" y2="${stopY}" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="5 3"/>
+      ${svgLabel(w-30, stopY - 8, 'Güncel Trailing Stop', 'var(--accent)', 'end')}
+    </svg>`;
+    document.getElementById('step1Counter').textContent = `${step1} / 4`;
+    document.getElementById('step1Caption').textContent = step1Caps[step1 - 1];
+  };
+  document.getElementById('step1Prev').addEventListener('click', () => { step1 = step1 > 1 ? step1 - 1 : 4; renderStep1(); });
+  document.getElementById('step1Next').addEventListener('click', () => { step1 = step1 < 4 ? step1 + 1 : 1; renderStep1(); });
+
+  // Mod 2 CVD
+  let cvdMode = 'break';
+  const cvdCaps = {
+    break: 'Hızlanan CVD: Alıcılar duvara çarpmadan önce hızlanarak koşar ve pasif duvarı yıkar.',
+    absorb: 'Emilim: Agresif emirler duvara çarpar ama fiyat geçemez; karşı taraf hepsini yutar.',
+    div: 'CVD Uyumsuzluğu: Fiyat düşerken satıcı agresifliği artmaz; ilk pasif alıcı duvarında dönüş riski doğar.'
+  };
+  const renderCvd = () => {
+    const wrap = document.getElementById('cvdSvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 185;
+    let body = '';
+    if (cvdMode === 'break') {
+      body = `<rect x="25" y="55" width="${w-50}" height="18" fill="var(--band)" rx="3"/>`
+        + `<path d="M 35,145 L ${w*0.5},80 L ${w-30},28" fill="none" stroke="var(--blue)" stroke-width="3.5"/>`
+        + svgLabel(w*0.5, 44, 'Pasif Duvar Kırıldı (Artan CVD)', 'var(--blue)');
+    } else if (cvdMode === 'absorb') {
+      body = `<rect x="25" y="50" width="${w-50}" height="22" fill="var(--warm)" opacity="0.4" rx="3"/>`
+        + `<path d="M 35,145 L ${w*0.45},74 L ${w*0.65},120 L ${w-30},155" fill="none" stroke="var(--warm)" stroke-width="3.5"/>`
+        + svgLabel(w*0.5, 38, 'Emilim → Tersine Dönüş', 'var(--warm)');
+    } else {
+      body = `<path d="M 35,45 L ${w-35},110" fill="none" stroke="var(--text)" stroke-width="3"/>`
+        + `<path d="M 35,135 L ${w-35},125" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5 3"/>`
+        + svgLabel(w*0.55, 65, 'Fiyat Düşüyor', 'var(--text)')
+        + svgLabel(w*0.55, 152, 'CVD Düşmüyor (Dikkat!)', 'var(--accent)');
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="CVD ve duvar testi">${body}</svg>`;
+    document.getElementById('cvdCaption').textContent = cvdCaps[cvdMode];
+  };
+  document.querySelectorAll('#cvdBtns button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#cvdBtns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    cvdMode = b.getAttribute('data-c');
+    renderCvd();
+  }));
+
+  // Mod 3 Inst
+  let inst3 = 'vanish';
+  const renderInst3 = () => {
+    const wrap = document.getElementById('inst3SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 175;
+    if (inst3 === 'vanish') {
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Emirler silinir">
+        <line x1="25" y1="88" x2="${w-25}" y2="88" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M 35,45 L ${w*0.48},88 L ${w-30},150" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+        ${svgLabel(w*0.55, 72, '25.000 Duvarı Silindi → Geçiş', 'var(--blue)')}
+      </svg>`;
+      document.getElementById('inst3Caption').textContent = 'Pasif emirler yenilenmeden silinirse (veya erirse) fiyat o seviyeyi hızla geçer.';
+    } else {
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Emirler yenilenir">
+        <rect x="25" y="82" width="${w-50}" height="16" fill="var(--warm)" opacity="0.5" rx="3"/>
+        <path d="M 35,45 L ${w*0.48},84 L ${w-30},36" fill="none" stroke="var(--warm)" stroke-width="3.5"/>
+        ${svgLabel(w*0.52, 118, '25.000 Sürekli Yenileniyor → Sekme', 'var(--warm)')}
+      </svg>`;
+      document.getElementById('inst3Caption').textContent = 'Duvar fiyat değdikçe sürekli yeniden dolduruluyorsa (reload) gerçek savunma vardır.';
+    }
+  };
+  document.querySelectorAll('#inst3Btns button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#inst3Btns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    inst3 = b.getAttribute('data-i');
+    renderInst3();
+  }));
+
+  // Glossary
+  const terms = [
+    ['Trailing Stop', 'İzleyen Stop', 'Fiyat lehine hareket ettikçe stop seviyesini kârı koruyacak şekilde peşinden çekme yöntemi.'],
+    ['CVD', 'Kümülatif Hacim Deltası', 'Seans başından beri agresif alıcılar ile satıcılar arasındaki net fark.'],
+    ['Absorption', 'Emilim', 'Agresif piyasa emirlerinin pasif limit duvarı tarafından karşılanıp fiyatın durdurulması.'],
+    ['Spoofing', 'Sahte Emir / Blöf', 'Fiyata uzak noktalara konup fiyat yaklaşınca silinen büyük limit emirler.'],
+    ['VWAP', 'Hacim Ağırlıklı Ortalama Fiyat', 'Kurumsal algoritmaların gün içi adil referans olarak kullandığı ortalama çizgisi.']
+  ];
+  const renderGlossary = (q = '') => {
+    const n = q.trim().toLowerCase();
+    const res = terms.filter(t => t.some(x => x.toLowerCase().includes(n)));
+    document.getElementById('glossaryList').innerHTML = res.map(t =>
+      `<div class="glossary-item"><strong>${t[0]}</strong><div style="font-size:13.5px;color:var(--muted);margin-bottom:4px;">${t[1]}</div><div style="font-size:14.5px;">${t[2]}</div></div>`
+    ).join('') || '<p>Eşleşen terim bulunamadı.</p>';
+  };
+  document.getElementById('glossarySearch').addEventListener('input', e => renderGlossary(e.target.value));
+  renderGlossary();
+
+  const redrawAll = () => { renderHero(); renderStep1(); renderCvd(); renderInst3(); };
+  redrawAll();
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => redrawAll());
+    ['heroSvgWrap', 'step1SvgWrap', 'cvdSvgWrap', 'inst3SvgWrap'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+  }
+}
+</script>
+</body>
+</html>

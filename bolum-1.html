@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bölüm 1: Açık Artırma Teorisi ve Hacim Profili Temelleri | Volume Profile Kursu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfbf2, #0d1c24);
+    --text: light-dark(#13242e, #e4eef0);
+    --muted: light-dark(#4b5c64, #9db2b9);
+    --band: light-dark(#bfe3ee, #174152);
+    --band-light: light-dark(#e6f3f6, #12303c);
+    --warm: light-dark(#a8551b, #e0925a);
+    --accent: light-dark(#d6127e, #ff5aab);
+    --blue: light-dark(#1c6d88, #62c3de);
+    --panel: light-dark(#ffffff, #112a35);
+    --line: light-dark(#dcd8c4, #27495a);
+    --btn-active-bg: light-dark(#13242e, #62c3de);
+    --btn-active-text: light-dark(#fbfbf2, #0d1c24);
+    --footer-bg: light-dark(#13242e, #081217);
+    --footer-text: light-dark(#e4eef0, #e4eef0);
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Overpass', sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-weight: 800;
+    line-height: 1.08;
+    margin: 0 0 14px 0;
+    color: var(--text);
+  }
+  h1 { font-size: clamp(30px, 4.5vw, 48px); }
+  h2 { font-size: clamp(26px, 3.2vw, 34px); }
+  h3 { font-size: 20px; }
+
+  p {
+    margin: 0 0 14px 0;
+    max-width: 70ch;
+    font-size: 16.5px;
+  }
+
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+
+  button {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--text);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  button:hover { background: var(--band-light); }
+  button[aria-pressed="true"], button.active {
+    background: var(--btn-active-bg);
+    color: var(--btn-active-text);
+    border-color: var(--btn-active-bg);
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .hero-band {
+    background: var(--band);
+    padding: 28px 0 36px 0;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .meta-line {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .stat-pill {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .legend-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .legend-card h3 { margin-bottom: 10px; font-size: 17px; }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+  }
+  .hero-interactive {
+    margin-top: 26px;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .svg-wrap {
+    width: 100%;
+    position: relative;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .note-rep {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .main-layout {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 32px;
+    padding: 36px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 20px;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .progress-text {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--band-light);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 1px solid var(--line);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    transition: width 0.25s;
+  }
+  .mod-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mod-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 14.5px;
+    border: 1px solid transparent;
+  }
+  .mod-nav a:hover { background: var(--band-light); }
+  .mod-nav a.done .dot { background: var(--blue); border-color: var(--blue); }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    flex-shrink: 0;
+  }
+
+  .module-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .module-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .mod-tag {
+    display: inline-block;
+    background: var(--band-light);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .done-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--bg);
+    user-select: none;
+  }
+  .done-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 20px;
+  }
+  .tool-box {
+    background: var(--band-light);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .step-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .step-counter { font-weight: 800; font-size: 14px; color: var(--muted); }
+  .step-caption { margin-top: 10px; font-size: 15px; font-weight: 600; }
+
+  .concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .concept-item {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .concept-item strong { display: block; margin-bottom: 6px; color: var(--blue); }
+
+  .example-box {
+    background: var(--band-light);
+    border-left: 5px solid var(--blue);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 18px 0;
+  }
+  .important-box {
+    background: var(--bg);
+    border: 1.5px solid var(--accent);
+    border-left: 6px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 18px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 15px;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  th { background: var(--band-light); font-weight: 800; }
+
+  .quiz-box {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--line);
+  }
+  .quiz-q { margin-bottom: 16px; }
+  .quiz-q p { font-weight: 700; margin-bottom: 8px; }
+  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz-fb {
+    margin-top: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    min-height: 20px;
+  }
+  .quiz-fb.ok { color: var(--blue); }
+  .quiz-fb.err { color: var(--warm); }
+
+  .sources-row {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .glossary-card {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 26px;
+    margin-bottom: 32px;
+  }
+  .search-input {
+    width: 100%;
+    max-width: 420px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .glossary-item {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  footer {
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    padding: 32px 20px;
+    margin-top: 20px;
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+  }
+  .footer-inner a { color: #bfe3ee; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .hero-grid, .two-col, .main-layout {
+      grid-template-columns: 1fr;
+    }
+    .sidebar {
+      position: static;
+      padding: 12px;
+    }
+    .mod-nav {
+      flex-direction: row;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .mod-nav a { white-space: nowrap; }
+  }
+
+  @media (max-width: 600px) {
+    .module-card { padding: 18px; }
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr {
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: var(--bg);
+    }
+    td {
+      border: none;
+      padding: 6px 4px;
+    }
+    td::before {
+      content: attr(data-label) ": ";
+      font-weight: 800;
+      color: var(--muted);
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero-band">
+  <div class="container">
+    <div class="hero-top">
+      <div class="meta-line">Jesse Rogers (Casper Trading) · Bölüm 1 / 4</div>
+      <button id="themeToggle" type="button" aria-label="Tema değiştir">Tema: Sistem</button>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Açık Artırma Teorisi ve Hacim Profili Temelleri</h1>
+        <p>Fiyatların neden rastgele değil, adil değer arayışıyla hareket ettiğini öğreneceksin. Mum çubuklarının arkasındaki gerçek alıcı-satıcı dengesini veriyle okumaya başlıyoruz.</p>
+        <div class="stats-row">
+          <div class="stat-pill">3 Video</div>
+          <div class="stat-pill">4 Modül</div>
+          <div class="stat-pill">4 İnteraktif Araç</div>
+        </div>
+      </div>
+
+      <div class="legend-card">
+        <h3>Önkoşul ve Renk Anlamları</h3>
+        <p style="font-size:14px; margin-bottom:12px;">Önkoşul yok. Bu bölüm serinin temelidir.</p>
+        <div class="legend-item"><span class="swatch" style="background:var(--band);"></span><span>Bant: Adil değer bölgesi / alan</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--blue);"></span><span>Mavi: Olumlu, hedef, alıcı kontrolü</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--warm);"></span><span>Sıcak: Risk, dikkat, satıcı kontrolü</span></div>
+        <div class="legend-item"><span class="swatch" style="background:var(--accent);"></span><span>Pembe: En önemli kritik nokta</span></div>
+      </div>
+    </div>
+
+    <div class="hero-interactive">
+      <h3>Canlı Görünüm: Açık Artırma Nasıl İşler?</h3>
+      <p style="font-size:15px;">Piyasa zamanın %70'ini dengede (Fair Value), %30'unu ise taşma halinde (Imbalance) geçirir. Senaryo seçerek fiyatın tepkisini incele.</p>
+      <div class="btn-group" id="heroScenarios">
+        <button type="button" data-sc="balance" aria-pressed="true">Denge (%70)</button>
+        <button type="button" data-sc="breakout" aria-pressed="false">Yukarı Kabul (%30)</button>
+        <button type="button" data-sc="failed" aria-pressed="false">Başarısız Açık Artırma</button>
+      </div>
+      <div class="svg-wrap" id="heroSvgWrap"></div>
+      <p class="step-caption" id="heroCaption"></p>
+      <p class="note-rep">Temsili çizim, gerçek piyasa verisi değil.</p>
+    </div>
+  </div>
+</header>
+
+<div class="main-layout">
+  <aside class="sidebar">
+    <div class="progress-text" id="progressText">0 / 4 modül tamamlandı</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <nav class="mod-nav" id="modNav">
+      <a href="#modul-1" data-mod="1"><span class="dot"></span>1. Yeni Kurallar ve Veri</a>
+      <a href="#modul-2" data-mod="2"><span class="dot"></span>2. Denge ve Dengesizlik</a>
+      <a href="#modul-3" data-mod="3"><span class="dot"></span>3. Hacim Profili Anatomisi</a>
+      <a href="#modul-4" data-mod="4"><span class="dot"></span>4. Açık Artırmanın 5 Kuralı</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- MODUL 1 -->
+    <section class="module-card" id="modul-1">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 1</span>
+          <h2>Yeni Kurallar: Tahmin Değil, Veri</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="1"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Jesse Rogers, 10 yıllık işlem kariyerinin ilk 5 yılında neden para kaybettiğini açıkça anlatıyor: Eskiden bireysel yatırımcılara (retail) satılan sistemler, mum şekillerine bakıp tahmin yürütmeye dayanıyordu.</p>
+          <p>2026 itibarıyla kurumsal araçlar artık herkese açık. İndikatör veya ICT (Inner Circle Trader) kavramlarıyla pozisyonların nerede biriktiğini tahmin etmek yerine, gerçek işlem verisiyle doğrulama yapabilirsin.</p>
+          <p>Üstelik psikoloji sorunu sandığın şey çoğunlukla tahmin etmenin yarattığı kaygıdır. Veriyi gördüğünde tahmin durur, karar netleşir.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Karşılaştırma: Eski Oyun vs. Yeni Oyun</h3>
+          <div class="btn-group" id="comp1Btns">
+            <button type="button" data-mode="old" aria-pressed="true">Eski Yöntem (Tahmin)</button>
+            <button type="button" data-mode="new" aria-pressed="false">Yeni Yöntem (Veri)</button>
+          </div>
+          <div class="svg-wrap" id="comp1SvgWrap"></div>
+          <p class="step-caption" id="comp1Caption"></p>
+          <p class="note-rep">Temsili şema, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-item">
+          <strong>Hacim Profili (Volume Profile)</strong>
+          İnsanların en çok hangi fiyatta pozisyon aldığını ve adil değeri gösterir.
+        </div>
+        <div class="concept-item">
+          <strong>Opsiyon Akışı (Options Flow)</strong>
+          Piyasa yapıcıların (dealer) zorunlu hedge yapacağı oynaklık seviyelerini işaret eder.
+        </div>
+        <div class="concept-item">
+          <strong>Emir Akışı (Order Flow)</strong>
+          Likidite süpürmesi (liquidity sweep) iddiasını fitile bakmadan gerçek emirlerle doğrular.
+        </div>
+      </div>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> Jesse Rogers sabah planında hacim profilinin aşağı yönlü (bearish) olduğunu ve altta birikmiş pozisyon bulunmadığını gördü. Opsiyon akışı patlayıcı bir gün işaret edince emir akışıyla girdi ve tek seansta $52.000 kâr elde etti.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> "Zihnin doğruysa her strateji çalışır" düşüncesi yanlıştır. Çalışmayan bir stratejide iyi psikoloji sadece paranı sakin şekilde kaybetmeni sağlar.
+      </div>
+
+      <div class="quiz-box" data-quiz="m1">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Jesse Rogers'a göre işlem sırasındaki kaygının temel sebebi nedir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">Yeterince motivasyon videosu izlememek</button>
+            <button type="button" data-ok="1">Veri olmadan tahmin yürütmek</button>
+            <button type="button" data-ok="0">Çok fazla indikatör kullanmamak</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Birisi bir konsepti gereğinden fazla karmaşık anlatıyorsa iki ihtimalden biri nedir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Ya kendisi anlamıyordur ya da bir şey satıyordur</button>
+            <button type="button" data-ok="0">Piyasa sadece karmaşık formüllerle çözülür</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak video: <a href="https://www.youtube.com/watch?v=I3TvWs61Wko" target="_blank" rel="noopener">The NEW Rules of Day Trading (2026)</a>
+      </div>
+    </section>
+
+    <!-- MODUL 2 -->
+    <section class="module-card" id="modul-2">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 2</span>
+          <h2>Piyasa Bir Açık Artırmadır: Denge ve Dengesizlik</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="2"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Piyasa, mahalledeki bir meyve pazarı veya müzayede salonu gibi çalışır. Alıcı ve satıcıların fiyatta anlaştığı bölgeye <strong>Adil Değer (Fair Value)</strong> yani <strong>Denge (Balance)</strong> denir.</p>
+          <p>Adil değerin üstü <strong>Prim (Premium)</strong> bölgesidir ve normalde satıcılar gelir. Altı ise <strong>İskonto (Discount)</strong> bölgesidir ve alıcılar beklenir. Piyasa zamanın %70'ini dengede geçirir.</p>
+          <p>Bir taraf çok agresifleşip fiyatın adil değer dışına çıkmasını sağlarsa <strong>Dengesizlik (Imbalance)</strong> başlar. Kimin kazandığını üç veri belirler: <strong>Hacim (Volume)</strong>, <strong>Fiyat (Price)</strong> ve <strong>Zaman (Time)</strong>.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Adım Adım: Başarılı vs. Başarısız Açık Artırma</h3>
+          <div class="svg-wrap" id="step2SvgWrap"></div>
+          <div class="step-controls">
+            <button type="button" id="step2Prev">Geri</button>
+            <span class="step-counter" id="step2Counter">1 / 4</span>
+            <button type="button" id="step2Next">İleri</button>
+          </div>
+          <p class="step-caption" id="step2Caption"></p>
+          <p class="note-rep">Temsili çizim, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Hareket Türü</th>
+            <th>Ne Anlama Gelir?</th>
+            <th>Beklenen Sonuç</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Hareket Türü">Başlatıcı (Initiative)</td>
+            <td data-label="Ne Anlama Gelir?">Alıcıların primde bile almaya veya satıcıların iskontoda satmaya devam etmesi.</td>
+            <td data-label="Beklenen Sonuç">Dışarıda hacim ve zaman birikirse yeni trend (Imbalance) başlar.</td>
+          </tr>
+          <tr>
+            <td data-label="Hareket Türü">Tepkisel (Responsive)</td>
+            <td data-label="Ne Anlama Gelir?">Primde satıcıların, iskontoda alıcıların devreye girip fiyatı içeri itmesi.</td>
+            <td data-label="Beklenen Sonuç">Hacim ve zaman oluşmaz, fiyat hızla aralığın karşı ucuna döner.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> Bir canlı yayında fiyat Value Area High (VAH) bölgesine geri döndü. Gümüş baloncuklarla görülen agresif satıcılar yoğun hacim oluşturdu ve fiyat Value Area Low (VAL) dışına taşarak zaman ve hacim biriktirdi; ardından aşağıdaki alıcı likiditesine sert düşüş geldi.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Kritik bir seviyeye değen fiyat hacim ve zaman harcamadan hızla geri dönüyorsa bu bir <strong>Başarısız Açık Artırma (Failed Auction)</strong> sinyalidir; dışarıda yataylaşıp hacim biriktiriyorsa trend devam eder.
+      </div>
+
+      <div class="quiz-box" data-quiz="m2">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Piyasa zamanın yaklaşık yüzde kaçını dengede (Fair Value) geçirir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">%30</button>
+            <button type="button" data-ok="1">%70</button>
+            <button type="button" data-ok="0">%90</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Fiyat değer alanının dışına çıkıp hacim biriktiremeden hızla içeri düşerse ne olur?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Başarısız açık artırma (Failed Auction) ile karşı tarafa yönelir</button>
+            <button type="button" data-ok="0">Kesin olarak yukarı trend başlar</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak video: <a href="https://www.youtube.com/watch?v=-BcyxaGXJeU" target="_blank" rel="noopener">If You Don’t Understand Auctions, You Don’t Understand Trading</a>
+      </div>
+    </section>
+
+    <!-- MODUL 3 -->
+    <section class="module-card" id="modul-3">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 3</span>
+          <h2>Hacim Profili Anatomisi ve Göç Eden Değer</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="3"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Grafiğin altındaki klasik hacim çubukları sadece <strong>zamana</strong> göre hacmi gösterir. <strong>Hacim Profili (Volume Profile)</strong> ise her <strong>fiyat seviyesinde</strong> ne kadar işlem döndüğünü yatay çubuklarla çizer.</p>
+          <p>En çok işlemin döndüğü tek fiyat çizgisi <strong>Kontrol Noktası (Point of Control - POC)</strong> olarak adlandırılır. Toplam hacmin %70'inin gerçekleştiği bölge ise <strong>Değer Alanı (Value Area - VA)</strong> olup üst sınırı VAH, alt sınırı VAL'dir.</p>
+          <p>Değer alanlarının merdiven gibi yukarı dizilmesi yükseliş (Value Up), aşağı dizilmesi düşüş (Value Down) piyasasıdır. Profilin şekli de yönü ele verir: <strong>P-profili</strong> yukarı taşma sonrası üstte kabulü, <strong>b-profili</strong> düşüş sonrası altta kabulü gösterir (tuzak istisnalarının detayı Bölüm 3'te).</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>İnteraktif Profil: P-Şekli, b-Şekli ve Parçalar</h3>
+          <div class="btn-group" id="prof3Btns">
+            <button type="button" data-prof="normal" aria-pressed="true">Dengeli Profil (D)</button>
+            <button type="button" data-prof="p" aria-pressed="false">P-Profili (Yükseliş)</button>
+            <button type="button" data-prof="b" aria-pressed="false">b-Profili (Düşüş)</button>
+          </div>
+          <div class="svg-wrap" id="prof3SvgWrap"></div>
+          <p class="step-caption" id="prof3Caption"></p>
+          <p class="note-rep">Temsili profil, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="concept-item">
+          <strong>Yüksek Hacim Düğümü (HVN)</strong>
+          Çok işlemin döndüğü denge bölgesidir; fiyat burada yavaşlar ve destek/direnç görür.
+        </div>
+        <div class="concept-item">
+          <strong>Düşük Hacim Düğümü (LVN)</strong>
+          Fiyatın çok hızlı geçtiği, az işlem yapılan boşluktur; genellikle Fair Value Gap bölgeleriyle örtüşür.
+        </div>
+        <div class="concept-item">
+          <strong>RTH Seansı (09:30–16:00 ET)</strong>
+          Vadeli piyasalarda en yoğun hacmin döndüğü resmi işlem saatleridir; Jesse günlük profilleri burada çizer.
+        </div>
+      </div>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> Jesse, haftalık ve günlük RTH profillerinde değer alanları aşağı göç ederken ertesi gün açılışta fiyatın önceki günün değer alanına (VAH) dokunup sert şekilde reddedildiğini ve düşüşün devam ettiğini gösteriyor.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Birçok kişi fiyat hızlı hareket ederken çok hacim döndüğünü sanır. Tam tersidir: fiyat hızlı akarken <strong>LVN</strong> (az işlem) bırakır; hacim duraksama ve denge anlarında birikir.
+      </div>
+
+      <div class="quiz-box" data-quiz="m3">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Değer Alanı (Value Area) toplam hacmin yüzde kaçını kapsar?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">%50</button>
+            <button type="button" data-ok="1">%70</button>
+            <button type="button" data-ok="0">%30</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Fiyatın çok hızlı geçtiği ve neredeyse hiç işlem yapılmayan boşluğa ne ad verilir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">Kontrol Noktası (POC)</button>
+            <button type="button" data-ok="1">Düşük Hacim Düğümü (LVN)</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak videolar: <a href="https://www.youtube.com/watch?v=-BcyxaGXJeU" target="_blank" rel="noopener">Auctions</a> · <a href="https://www.youtube.com/watch?v=z3Qn3fBoe2I" target="_blank" rel="noopener">The Best Volume Profile Strategy</a>
+      </div>
+    </section>
+
+    <!-- MODUL 4 -->
+    <section class="module-card" id="modul-4">
+      <div class="module-head">
+        <div>
+          <span class="mod-tag">Modül 4</span>
+          <h2>Açık Artırma Ticaretinin 5 Kuralı</h2>
+        </div>
+        <label class="done-toggle"><input type="checkbox" data-done="4"> Tamamladım</label>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p>Jesse Rogers, açık artırma teorisini doğrudan işleme çevirmek için 5 net kural veriyor. Bu kurallar hem erken zarar kesmeyi hem de yatay piyasada (chop) gereksiz işlem açmamayı sağlar.</p>
+          <p>Özellikle 1. kural hayat kurtarır: Eski bir denge bölgesinin içine geri kabul görürsen, pozisyonda inat etme; fiyat çok büyük ihtimalle o aralığın diğer ucuna gidecektir.</p>
+          <p>Ancak tek bir istisna vardır: Yön inancın çok güçlüyse, fiyat sadece eski değer alanına girdiği için hemen çıkmak yerine <strong>POC</strong> tepkisine bakabilirsin.</p>
+        </div>
+
+        <div class="tool-box">
+          <h3>Senaryo Seçici: 5 Kuralı Canlı Dene</h3>
+          <div class="btn-group" id="rules4Btns">
+            <button type="button" data-r="1" aria-pressed="true">1. İçeri Kabul</button>
+            <button type="button" data-r="2" aria-pressed="false">2. Yatay Piyasa</button>
+            <button type="button" data-r="3" aria-pressed="false">3. LVN Geçişi</button>
+            <button type="button" data-r="4" aria-pressed="false">4. POC İstisnası</button>
+            <button type="button" data-r="5" aria-pressed="false">5. Kenar Birikimi</button>
+          </div>
+          <div class="svg-wrap" id="rules4SvgWrap"></div>
+          <p class="step-caption" id="rules4Caption"></p>
+          <p class="note-rep">Temsili senaryo, gerçek veri değil.</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kural</th>
+            <th>Ne Zaman Çalışır?</th>
+            <th>Yapılacak Hamle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Kural">1. İçeri Kabul</td>
+            <td data-label="Ne Zaman Çalışır?">Fiyat eski denge/değer alanının içine geri yerleştiğinde.</td>
+            <td data-label="Yapılacak Hamle">Karşı uca hedefle veya ters yöndeki pozisyonu erken kapat.</td>
+          </tr>
+          <tr>
+            <td data-label="Kural">2. Yatay Piyasa</td>
+            <td data-label="Ne Zaman Çalışır?">Denge içi (%70) veya pozitif gamma ortamında.</td>
+            <td data-label="Yapılacak Hamle">Başlatıcı kırılım kanıtlanana kadar uçlardan dönüş (failed auction) ara.</td>
+          </tr>
+          <tr>
+            <td data-label="Kural">3. LVN Geçişi</td>
+            <td data-label="Ne Zaman Çalışır?">Eski değer alanı üstündeki LVN bölgesinde yeni denge kurulunca.</td>
+            <td data-label="Yapılacak Hamle">Düşük hacim boşluğundan eski POC'a hızlı hareket bekle.</td>
+          </tr>
+          <tr>
+            <td data-label="Kural">4. POC İstisnası</td>
+            <td data-label="Ne Zaman Çalışır?">Trend çok güçlüyse ve fiyat eski değer alanına sarkarsa.</td>
+            <td data-label="Yapılacak Hamle">POC'tan hızlı sekme gelirse tut; POC altı kabulde çık.</td>
+          </tr>
+          <tr>
+            <td data-label="Kural">5. Kenar Birikimi</td>
+            <td data-label="Ne Zaman Çalışır?">Fiyat aralığın tam üst/alt sınırında mini denge ve hacim kurarsa.</td>
+            <td data-label="Yapılacak Hamle">Alıcılar yüksek fiyattan almaya razı demektir; sert kırılıma hazırlan.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="example-box">
+        <strong>Videodaki örnek:</strong> Jesse, bir satış gününde fiyatın eski bir değer alanının içine geri kabul gördüğünü fark ettiğinde aralığın diğer ucuna kadar devam edeceğini bilerek pozisyonunu veriyle yönetti.
+      </div>
+
+      <div class="important-box">
+        <strong>Önemli:</strong> Fiyat aralığın tam kenarında oyalanıp mini bir denge (hacim + zaman) oluşturuyorsa dönüş bekleme; bu durum biriken tarafın agresif kırılım yapacağının işaretidir.
+      </div>
+
+      <div class="quiz-box" data-quiz="m4">
+        <h3>Kısa Kontrol</h3>
+        <div class="quiz-q">
+          <p>1. Fiyat eski bir değer alanının içine geri dönüp yerleşirse (kabul) genellikle nereye gider?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="1">Aralığın karşı ucuna</button>
+            <button type="button" data-ok="0">Sonsuza kadar tam ortada kalır</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+        <div class="quiz-q">
+          <p>2. Alıcılar değer alanının en üst kenarında uzun süre durup yüksek hacim oluşturuyorsa ne beklenir?</p>
+          <div class="quiz-opts">
+            <button type="button" data-ok="0">Kesin aşağı çöküş</button>
+            <button type="button" data-ok="1">Yukarı yönlü sert kırılım</button>
+          </div>
+          <div class="quiz-fb"></div>
+        </div>
+      </div>
+
+      <div class="sources-row">
+        Kaynak video: <a href="https://www.youtube.com/watch?v=-BcyxaGXJeU" target="_blank" rel="noopener">If You Don’t Understand Auctions, You Don’t Understand Trading</a>
+      </div>
+    </section>
+
+    <!-- SOZLUK -->
+    <section class="glossary-card" id="sozluk">
+      <h2>Bölüm 1 Sözlüğü</h2>
+      <input type="search" class="search-input" id="glossarySearch" placeholder="Terim ara (ör. POC, LVN, Denge)...">
+      <div class="glossary-list" id="glossaryList"></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>Bölüm 1 / 4</strong> · Kaynak: Jesse Rogers (Casper Trading)<br>
+      <span style="font-size:13px; color:#9db2b9;">Eğitim amaçlıdır, yatırım tavsiyesi değildir. Tüm sayı ve örnekler video transkriptlerinden alınmıştır.</span>
+    </div>
+    <div>
+      <a href="bolum-2.html">Sonraki Bölüm: İlk Mum Değer Stratejisi →</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const PREFIX = 'b1_';
+  const safeGet = (k, def) => {
+    try { const v = localStorage.getItem(PREFIX + k); return v === null ? def : v; } catch (e) { return def; }
+  };
+  const safeSet = (k, v) => {
+    try { localStorage.setItem(PREFIX + k, v); } catch (e) {}
+  };
+
+  // Theme
+  const themeBtn = document.getElementById('themeToggle');
+  const applyTheme = (mode) => {
+    if (mode === 'light' || mode === 'dark') {
+      document.documentElement.setAttribute('data-theme', mode);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    const labels = { system: 'Tema: Sistem', light: 'Tema: Açık', dark: 'Tema: Koyu' };
+    themeBtn.textContent = labels[mode] || 'Tema: Sistem';
+  };
+  let currentTheme = safeGet('theme', 'system');
+  applyTheme(currentTheme);
+  themeBtn.addEventListener('click', () => {
+    const order = ['system', 'light', 'dark'];
+    currentTheme = order[(order.indexOf(currentTheme) + 1) % 3];
+    safeSet('theme', currentTheme);
+    applyTheme(currentTheme);
+  });
+
+  // Progress
+  const checks = Array.from(document.querySelectorAll('input[data-done]'));
+  const updateProgress = () => {
+    let count = 0;
+    checks.forEach(ch => {
+      const id = ch.getAttribute('data-done');
+      const navLink = document.querySelector(`.mod-nav a[data-mod="${id}"]`);
+      if (ch.checked) {
+        count++;
+        if (navLink) navLink.classList.add('done');
+      } else {
+        if (navLink) navLink.classList.remove('done');
+      }
+    });
+    document.getElementById('progressText').textContent = `${count} / ${checks.length} modül tamamlandı`;
+    document.getElementById('progressFill').style.width = `${(count / checks.length) * 100}%`;
+  };
+  checks.forEach(ch => {
+    const id = ch.getAttribute('data-done');
+    ch.checked = safeGet('mod_' + id, '0') === '1';
+    ch.addEventListener('change', () => {
+      safeSet('mod_' + id, ch.checked ? '1' : '0');
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Quiz
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    const fb = q.querySelector('.quiz-fb');
+    const btns = q.querySelectorAll('button');
+    btns.forEach(b => {
+      b.addEventListener('click', () => {
+        btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+        if (b.getAttribute('data-ok') === '1') {
+          fb.className = 'quiz-fb ok';
+          fb.textContent = 'Doğru. Transkriptteki temel mantığı yakaladın.';
+        } else {
+          fb.className = 'quiz-fb err';
+          fb.textContent = 'Yanlış. İpucu: Veriye, hacme ve zaman kuralına tekrar göz at.';
+        }
+      });
+    });
+  });
+
+  // Helper SVG text with halo
+  const svgLabel = (x, y, txt, color = 'var(--text)', anchor = 'middle') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13" font-weight="800" fill="${color}" stroke="var(--panel)" stroke-width="4" paint-order="stroke">${txt}</text>`;
+
+  // Hero SVG
+  let heroSc = 'balance';
+  const heroCaptions = {
+    balance: 'Denge (%70): Fiyat VAH ve VAL arasında gidip gelir; primde satıcılar, iskontoda alıcılar devreye girer.',
+    breakout: 'Yukarı Kabul (%30): Başlatıcı alıcılar VAH üstüne çıkar, hacim ve zaman biriktirerek yeni adil değer kurar.',
+    failed: 'Başarısız Açık Artırma: Fiyat VAH üstüne taşar ama hacim/zaman bulamadan hızla aralığın karşı ucuna düşer.'
+  };
+  const renderHero = () => {
+    const wrap = document.getElementById('heroSvgWrap');
+    const w = Math.max(320, wrap.clientWidth || 700);
+    const h = 230;
+    const vaTop = 65, vaBot = 165;
+    let path = '';
+    let extra = '';
+    if (heroSc === 'balance') {
+      path = `M 40,120 L ${w*0.2},75 L ${w*0.35},155 L ${w*0.52},80 L ${w*0.68},158 L ${w*0.85},85 L ${w-30},125`;
+      extra = svgLabel(w*0.5, 45, 'Prim (Satıcı Tepkisi)', 'var(--warm)') + svgLabel(w*0.5, 195, 'İskonto (Alıcı Tepkisi)', 'var(--blue)');
+    } else if (heroSc === 'breakout') {
+      path = `M 40,130 L ${w*0.22},95 L ${w*0.38},140 L ${w*0.52},52 L ${w*0.68},42 L ${w*0.82},55 L ${w-30},28`;
+      extra = `<rect x="${w*0.5}" y="22" width="${w*0.36}" height="40" rx="6" fill="var(--band-light)" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/>`
+        + svgLabel(w*0.68, 18, 'Yeni Hacim + Zaman = Kabul', 'var(--blue)');
+    } else {
+      path = `M 40,125 L ${w*0.25},90 L ${w*0.42},135 L ${w*0.56},40 L ${w*0.66},95 L ${w*0.82},160 L ${w-30},172`;
+      extra = `<circle cx="${w*0.56}" cy="40" r="7" fill="var(--accent)"/>`
+        + svgLabel(w*0.56, 22, 'Hacim Yok / Hızlı Dönüş (Tuzak)', 'var(--accent)')
+        + svgLabel(w*0.82, 195, 'Karşı Uca Hedef (VAL)', 'var(--warm)');
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Açık artırma senaryosu">
+      <rect x="20" y="${vaTop}" width="${w-40}" height="${vaBot-vaTop}" fill="var(--band)" opacity="0.45" rx="6"/>
+      <line x1="20" y1="${vaTop}" x2="${w-20}" y2="${vaTop}" stroke="var(--text)" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="20" y1="${vaBot}" x2="${w-20}" y2="${vaBot}" stroke="var(--text)" stroke-width="2" stroke-dasharray="6 4"/>
+      ${svgLabel(28, vaTop - 8, 'VAH', 'var(--text)', 'start')}
+      ${svgLabel(28, vaBot + 16, 'VAL', 'var(--text)', 'start')}
+      ${extra}
+      <path d="${path}" fill="none" stroke="var(--text)" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>`;
+    document.getElementById('heroCaption').textContent = heroCaptions[heroSc];
+  };
+  document.querySelectorAll('#heroScenarios button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#heroScenarios button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      heroSc = b.getAttribute('data-sc');
+      renderHero();
+    });
+  });
+
+  // Mod 1 Comparison
+  let comp1Mode = 'old';
+  const renderComp1 = () => {
+    const wrap = document.getElementById('comp1SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 190;
+    if (comp1Mode === 'old') {
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Eski yöntem tahmin">
+        <rect x="20" y="30" width="${w-40}" height="130" rx="8" fill="var(--bg)" stroke="var(--warm)" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M 40,120 L ${w*0.35},70 L ${w*0.6},130 L ${w-40},65" fill="none" stroke="var(--muted)" stroke-width="3"/>
+        <circle cx="${w*0.6}" cy="130" r="8" fill="var(--warm)"/>
+        ${svgLabel(w*0.5, 52, 'Mum şekline bakıp tahmin etme', 'var(--warm)')}
+        ${svgLabel(w*0.5, 150, 'Yüksek kaygı, erken çıkış', 'var(--warm)')}
+      </svg>`;
+      document.getElementById('comp1Caption').textContent = 'Eski yöntemde likidite süpürmesi veya destek-direnç veri olmadan tahmin edilir.';
+    } else {
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Yeni yöntem veri">
+        <rect x="20" y="45" width="${w-40}" height="95" rx="8" fill="var(--band)" opacity="0.5"/>
+        <rect x="26" y="75" width="44" height="16" fill="var(--blue)"/>
+        <rect x="26" y="96" width="76" height="18" fill="var(--blue)"/>
+        <rect x="26" y="119" width="32" height="14" fill="var(--blue)"/>
+        <path d="M 110,110 L ${w*0.6},60 L ${w-35},42" fill="none" stroke="var(--text)" stroke-width="3.5"/>
+        ${svgLabel(w*0.62, 34, 'Hacim Profili + Emir Akışı Onayı', 'var(--blue)')}
+        ${svgLabel(w*0.62, 158, 'Net geçersiz kılma (stop) seviyesi', 'var(--text)')}
+      </svg>`;
+      document.getElementById('comp1Caption').textContent = 'Yeni yöntemde hacim profili, opsiyon ve emir akışı verisiyle pozisyon doğrulanır.';
+    }
+  };
+  document.querySelectorAll('#comp1Btns button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#comp1Btns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      comp1Mode = b.getAttribute('data-mode');
+      renderComp1();
+    });
+  });
+
+  // Mod 2 Step by step
+  let step2 = 1;
+  const step2Captions = [
+    '1. Denge: Alıcılar ve satıcılar adil değer alanında (bant) fiyat üzerinde anlaşır.',
+    '2. Taşma: Başlatıcı alıcılar fiyatı VAH üzerine iter; kritik test başlar.',
+    '3A. Kabul: Dışarıda yeni hacim ve zaman oluşursa trend (Imbalance) devam eder.',
+    '3B. Başarısız Açık Artırma: Hacim gelmez ve fiyat hızla içeri düşerse karşı uca (VAL) gider.'
+  ];
+  const renderStep2 = () => {
+    const wrap = document.getElementById('step2SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 190;
+    let extra = '';
+    let path = `M 30,115 L ${w*0.22},85 L ${w*0.38},135`;
+    if (step2 >= 2) path += ` L ${w*0.54},50`;
+    if (step2 === 3) {
+      path += ` L ${w*0.68},56 L ${w*0.82},42 L ${w-30},25`;
+      extra = `<rect x="${w*0.52}" y="30" width="${w*0.32}" height="34" rx="6" fill="var(--panel)" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 3"/>`
+        + svgLabel(w*0.68, 22, 'Hacim + Zaman = Kabul', 'var(--blue)');
+    } else if (step2 === 4) {
+      path += ` L ${w*0.66},105 L ${w*0.84},155 L ${w-30},168`;
+      extra = `<circle cx="${w*0.54}" cy="50" r="7" fill="var(--accent)"/>`
+        + svgLabel(w*0.56, 30, 'Hacimsiz Geri Dönüş', 'var(--accent)');
+    } else if (step2 === 2) {
+      extra = svgLabel(w*0.56, 32, 'Başlatıcı Alım Testi', 'var(--text)');
+    } else {
+      extra = svgLabel(w*0.3, 165, 'Adil Değer (Denge)', 'var(--blue)');
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Açık artırma adımları">
+      <rect x="20" y="70" width="${w-40}" height="75" rx="6" fill="var(--band)" opacity="0.5"/>
+      <line x1="20" y1="70" x2="${w-20}" y2="70" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line x1="20" y1="145" x2="${w-20}" y2="145" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      ${extra}
+      <path d="${path}" fill="none" stroke="var(--text)" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>`;
+    document.getElementById('step2Counter').textContent = `${step2} / 4`;
+    document.getElementById('step2Caption').textContent = step2Captions[step2 - 1];
+  };
+  document.getElementById('step2Prev').addEventListener('click', () => { step2 = step2 > 1 ? step2 - 1 : 4; renderStep2(); });
+  document.getElementById('step2Next').addEventListener('click', () => { step2 = step2 < 4 ? step2 + 1 : 1; renderStep2(); });
+
+  // Mod 3 Profiles
+  let prof3 = 'normal';
+  const prof3Captions = {
+    normal: 'Dengeli (D) Profil: Hacim ortada toplanır, POC merkezdedir, piyasa dengededir.',
+    p: 'P-Profili: Altta hızlı geçiş (LVN) sonrası fiyat yukarıda yeni değer kurar; genellikle yükseliş kabulüdür.',
+    b: 'b-Profili: Yukarıdan sert satış sonrası fiyat aşağıda yeni değer kurar; genellikle düşüş kabulüdür.'
+  };
+  const renderProf3 = () => {
+    const wrap = document.getElementById('prof3SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 195;
+    let bars = [];
+    if (prof3 === 'normal') bars = [25, 45, 78, 115, 140, 110, 72, 40, 22];
+    else if (prof3 === 'p') bars = [75, 130, 145, 115, 65, 22, 16, 14, 14];
+    else bars = [14, 16, 20, 26, 70, 125, 145, 110, 50];
+
+    const maxIdx = bars.indexOf(Math.max(...bars));
+    let rects = '';
+    bars.forEach((bw, i) => {
+      const y = 20 + i * 17;
+      const isPoc = i === maxIdx;
+      const col = isPoc ? 'var(--accent)' : (bw < 30 ? 'var(--warm)' : 'var(--blue)');
+      rects += `<rect x="30" y="${y}" width="${bw}" height="13" rx="3" fill="${col}"/>`;
+      if (isPoc) {
+        rects += `<line x1="30" y1="${y+6}" x2="${w-25}" y2="${y+6}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>`;
+        rects += svgLabel(w - 30, y + 4, 'POC', 'var(--accent)', 'end');
+      }
+    });
+    const lvnLabel = prof3 === 'p' ? svgLabel(w*0.65, 155, 'LVN (Hızlı Geçiş)', 'var(--warm)')
+      : (prof3 === 'b' ? svgLabel(w*0.65, 45, 'LVN (Hızlı Geçiş)', 'var(--warm)') : svgLabel(w*0.68, 55, 'VAH / VAL (%70)', 'var(--blue)'));
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Hacim profili şekilleri">
+      ${rects}
+      ${lvnLabel}
+    </svg>`;
+    document.getElementById('prof3Caption').textContent = prof3Captions[prof3];
+  };
+  document.querySelectorAll('#prof3Btns button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#prof3Btns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      prof3 = b.getAttribute('data-prof');
+      renderProf3();
+    });
+  });
+
+  // Mod 4 Rules
+  let rule4 = '1';
+  const rule4Captions = {
+    '1': 'Kural 1 (İçeri Kabul): Fiyat eski değer alanının içine yerleşirse karşı uca kadar yürür.',
+    '2': 'Kural 2 (Yatay Piyasa): Denge içinde uçlardan dönüş aranır; kırılım kanıtlanana kadar trend beklenmez.',
+    '3': 'Kural 3 (LVN Geçişi): Eski değer üstündeki boşlukta denge oluşursa fiyat hızla eski POC çizgisine kayar.',
+    '4': 'Kural 4 (POC İstisnası): Güçlü trendde içeri sarkma olsa bile POC hızlı tepki verirse trend sürebilir.',
+    '5': 'Kural 5 (Kenar Birikimi): Sınırın hemen dibinde uzun süre hacim birikirse sert kırılım yakındır.'
+  };
+  const renderRule4 = () => {
+    const wrap = document.getElementById('rules4SvgWrap');
+    const w = Math.max(260, wrap.clientWidth || 380);
+    const h = 190;
+    let body = '';
+    if (rule4 === '1') {
+      body = `<rect x="25" y="55" width="${w-50}" height="85" fill="var(--band)" opacity="0.5" rx="6"/>
+        <path d="M 40,30 L ${w*0.35},70 L ${w*0.52},65 L ${w-35},145" fill="none" stroke="var(--warm)" stroke-width="3.5"/>
+        ${svgLabel(w*0.55, 45, 'İçeri Kabul → Karşı Uç', 'var(--warm)')}`;
+    } else if (rule4 === '2') {
+      body = `<rect x="25" y="55" width="${w-50}" height="85" fill="var(--band)" opacity="0.5" rx="6"/>
+        <path d="M 35,100 L ${w*0.25},58 L ${w*0.48},136 L ${w*0.72},60 L ${w-35},134" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+        ${svgLabel(w*0.5, 42, 'Uçlardan Tepkisel Dönüş', 'var(--blue)')}`;
+    } else if (rule4 === '3') {
+      body = `<rect x="25" y="95" width="${w-50}" height="65" fill="var(--band)" opacity="0.5" rx="6"/>
+        <line x1="25" y1="128" x2="${w-25}" y2="128" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>
+        <path d="M 40,42 L ${w*0.42},50 L ${w*0.65},126" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+        ${svgLabel(w*0.65, 148, 'Eski POC Hedefi', 'var(--accent)')}`;
+    } else if (rule4 === '4') {
+      body = `<rect x="25" y="60" width="${w-50}" height="90" fill="var(--band)" opacity="0.5" rx="6"/>
+        <line x1="25" y1="105" x2="${w-25}" y2="105" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>
+        <path d="M 40,40 L ${w*0.45},104 L ${w-35},32" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+        ${svgLabel(w*0.48, 125, 'POC Üstünden Hızlı Tepki', 'var(--accent)')}`;
+    } else {
+      body = `<rect x="25" y="70" width="${w-50}" height="80" fill="var(--band)" opacity="0.5" rx="6"/>
+        <path d="M 35,120 L ${w*0.3},74 L ${w*0.45},84 L ${w*0.6},74 L ${w*0.72},82 L ${w-30},26" fill="none" stroke="var(--blue)" stroke-width="3.5"/>
+        ${svgLabel(w*0.52, 58, 'Kenarda Hacim Birikimi → Patlama', 'var(--blue)')}`;
+    }
+    wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Açık artırma kuralı">${body}</svg>`;
+    document.getElementById('rules4Caption').textContent = rule4Captions[rule4];
+  };
+  document.querySelectorAll('#rules4Btns button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#rules4Btns button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      rule4 = b.getAttribute('data-r');
+      renderRule4();
+    });
+  });
+
+  // Glossary
+  const terms = [
+    ['Auction Market Theory', 'Açık Artırma Teorisi', 'Piyasanın sürekli denge ve dengesizlik arasında hareket ederek adil değer aramasını anlatan çerçeve.'],
+    ['Fair Value (Balance)', 'Adil Değer / Denge', 'Alıcı ve satıcıların fiyat üzerinde anlaştığı ve zamanın %70\'inin geçtiği bölge.'],
+    ['Imbalance', 'Dengesizlik', 'Bir tarafın baskın gelip fiyatı adil değer dışına hızlıca taşıdığı trend hali.'],
+    ['Volume Profile', 'Hacim Profili', 'Zaman yerine her fiyat seviyesinde gerçekleşen işlem hacmini gösteren yatay grafik.'],
+    ['POC (Point of Control)', 'Kontrol Noktası', 'Seçili aralıkta en yüksek işlem hacminin gerçekleştiği tek fiyat seviyesi.'],
+    ['Value Area (VA / VAH / VAL)', 'Değer Alanı', 'Toplam hacmin %70\'inin döndüğü bölge; VAH üst, VAL alt sınırını belirtir.'],
+    ['HVN (High Volume Node)', 'Yüksek Hacim Düğümü', 'Çok fazla işlemin döndüğü, fiyatın yavaşlama eğiliminde olduğu fiyat bölgesi.'],
+    ['LVN (Low Volume Node)', 'Düşük Hacim Düğümü', 'Fiyatın hızla geçip az işlem yaptığı, vakum etkisi yaratabilen boşluk.'],
+    ['Failed Auction', 'Başarısız Açık Artırma', 'Fiyatın değer alanı dışına çıkıp hacim ve zaman kuramadan hızla geri dönmesi.']
+  ];
+  const renderGlossary = (q = '') => {
+    const norm = q.trim().toLowerCase();
+    const list = document.getElementById('glossaryList');
+    const filtered = terms.filter(t => t.some(x => x.toLowerCase().includes(norm)));
+    list.innerHTML = filtered.map(t =>
+      `<div class="glossary-item"><strong>${t[0]}</strong><div style="font-size:13.5px;color:var(--muted);margin-bottom:4px;">${t[1]}</div><div style="font-size:14.5px;">${t[2]}</div></div>`
+    ).join('') || '<p>Eşleşen terim bulunamadı.</p>';
+  };
+  document.getElementById('glossarySearch').addEventListener('input', (e) => renderGlossary(e.target.value));
+  renderGlossary();
+
+  // ResizeObserver for all SVGs
+  const redrawAll = () => { renderHero(); renderComp1(); renderStep2(); renderProf3(); renderRule4(); };
+  redrawAll();
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => redrawAll());
+    ['heroSvgWrap', 'comp1SvgWrap', 'step2SvgWrap', 'prof3SvgWrap', 'rules4SvgWrap'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) ro.observe(el);
+    });
+  }
+}
+</script>
+</body>
+</html>

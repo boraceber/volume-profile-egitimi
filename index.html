@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volume Profile Kursu (Başlangıçtan İleri Seviyeye) | İnteraktif Eğitim Serisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfbf2, #0d1c24);
+    --text: light-dark(#13242e, #e4eef0);
+    --muted: light-dark(#4b5c64, #9db2b9);
+    --band: light-dark(#bfe3ee, #174152);
+    --band-light: light-dark(#e6f3f6, #12303c);
+    --panel: light-dark(#ffffff, #112a35);
+    --line: light-dark(#dcd8c4, #27495a);
+    --btn-active-bg: light-dark(#13242e, #62c3de);
+    --btn-active-text: light-dark(#fbfbf2, #0d1c24);
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'Overpass', sans-serif;
+    overflow: hidden;
+  }
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+  }
+  .topbar {
+    background: var(--band);
+    border-bottom: 1.5px solid var(--line);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--text);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  button:hover { background: var(--band-light); }
+  button[aria-pressed="true"] {
+    background: var(--btn-active-bg);
+    color: var(--btn-active-text);
+    border-color: var(--btn-active-bg);
+  }
+  .frame-wrap {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: var(--bg);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">Volume Profile Kursu · Jesse Rogers</div>
+    <nav class="nav-menu" id="chapterMenu" aria-label="Bölümler">
+      <button type="button" data-src="bolum-1.html" aria-pressed="true">1. Açık Artırma ve Profil</button>
+      <button type="button" data-src="bolum-2.html" aria-pressed="false">2. İlk Mum Değer</button>
+      <button type="button" data-src="bolum-3.html" aria-pressed="false">3. Vakum Yöntemi</button>
+      <button type="button" data-src="bolum-4.html" aria-pressed="false">4. Stop Takibi ve Emir Akışı</button>
+    </nav>
+    <button id="themeToggle" type="button">Tema: Sistem</button>
+  </header>
+  <div class="frame-wrap">
+    <iframe id="chapterFrame" src="bolum-1.html" title="Volume Profile Eğitim Bölümü"></iframe>
+  </div>
+</div>
+
+<script>
+{
+  const safeGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  const frame = document.getElementById('chapterFrame');
+  const menuBtns = Array.from(document.querySelectorAll('#chapterMenu button'));
+  const themeBtn = document.getElementById('themeToggle');
+
+  let currentTheme = safeGet('index_theme', 'system');
+  const syncThemeToFrame = () => {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      if (currentTheme === 'light' || currentTheme === 'dark') {
+        doc.documentElement.setAttribute('data-theme', currentTheme);
+      } else {
+        doc.documentElement.removeAttribute('data-theme');
+      }
+    } catch (e) {}
+  };
+
+  const applyTheme = (mode) => {
+    if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+    else document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = { system: 'Tema: Sistem', light: 'Tema: Açık', dark: 'Tema: Koyu' }[mode] || 'Tema: Sistem';
+    syncThemeToFrame();
+  };
+
+  applyTheme(currentTheme);
+  themeBtn.addEventListener('click', () => {
+    const o = ['system', 'light', 'dark'];
+    currentTheme = o[(o.indexOf(currentTheme) + 1) % 3];
+    safeSet('index_theme', currentTheme);
+    applyTheme(currentTheme);
+  });
+
+  const loadChapter = (src) => {
+    frame.src = src;
+    safeSet('index_last_chapter', src);
+    try { window.location.hash = src.replace('.html', ''); } catch (e) {}
+    menuBtns.forEach(b => b.setAttribute('aria-pressed', b.getAttribute('data-src') === src ? 'true' : 'false'));
+  };
+
+  menuBtns.forEach(b => b.addEventListener('click', () => loadChapter(b.getAttribute('data-src'))));
+  frame.addEventListener('load', syncThemeToFrame);
+
+  const hashMatch = window.location.hash.match(/^#(bolum-[1-4])$/);
+  const initial = hashMatch ? `${hashMatch[1]}.html` : safeGet('index_last_chapter', 'bolum-1.html');
+  const valid = menuBtns.some(b => b.getAttribute('data-src') === initial) ? initial : 'bolum-1.html';
+  loadChapter(valid);
+}
+</script>
+</body>
+</html>
